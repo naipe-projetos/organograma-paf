@@ -12,12 +12,12 @@ import {
 import { ORDEM_REGIONAIS } from '../data/justificativas';
 import { PROPOSTA_BASE } from '../hooks/useOrganogramaStore';
 import type { ResumoNacional } from '../domain/calculos';
-import type { RegionalId } from '../types/organograma';
+import type { EscopoId } from '../types/organograma';
 
 interface ResumoBrasilProps {
   impactoNacional: ResumoNacional;
-  crpafEscolhida: RegionalId;
-  onAbrirRegional: (id: RegionalId) => void;
+  crpafEscolhida: EscopoId;
+  onAbrirRegional: (id: EscopoId) => void;
 }
 
 export function ResumoBrasil({
@@ -35,8 +35,8 @@ export function ResumoBrasil({
         <div className="brasil-intro">
           <h2>Resumo Nacional — Consolidado das 5 Regionais + Sede</h2>
           <p>
-            Visão consolidada somente leitura. Cada regional abaixo reflete o estado atual salvo no
-            seu navegador, somado à Sede fixa da Proposta da Base (28 funções, R$ 99.124,42).
+            Visão consolidada somente leitura. Cada regional e a Sede abaixo refletem o estado atual
+            salvo no seu navegador, comparados à Proposta da Base e à proposta da GGPAF.
           </p>
         </div>
 
@@ -188,15 +188,61 @@ export function ResumoBrasil({
                   <td />
                 </tr>
 
-                <tr className="linha-sede">
-                  <td>Sede (GGPAF — valor fixo na Proposta da Base)</td>
+                <tr className={`linha-sede ${crpafEscolhida === 'SEDE' ? 'linha-sua-regional' : ''}`}>
+                  <td>
+                    <strong>Sede (GGPAF)</strong>
+                    {crpafEscolhida === 'SEDE' && <span className="badge-sua-inline">sua</span>}
+                  </td>
                   <td className="num">{REFERENCIA_SEDE_BASE.funcoes}</td>
                   <td className="num">{formatarBRL(REFERENCIA_SEDE_BASE.centavos)}</td>
-                  <td className="num">{REFERENCIA_SEDE_BASE.funcoes}</td>
-                  <td className="num">{formatarBRL(REFERENCIA_SEDE_BASE.centavos)}</td>
-                  <td className="num">{formatarBRL(0)}</td>
-                  <td className="num">0,0%</td>
-                  <td />
+                  <td className="num">
+                    <strong>{impactoNacional.sedeFuncoes}</strong>
+                    {impactoNacional.sedeFuncoes - REFERENCIA_SEDE_BASE.funcoes !== 0 && (
+                      <span className="delta-fn-inline">
+                        {' '}
+                        (
+                        {impactoNacional.sedeFuncoes - REFERENCIA_SEDE_BASE.funcoes > 0
+                          ? `+${impactoNacional.sedeFuncoes - REFERENCIA_SEDE_BASE.funcoes}`
+                          : impactoNacional.sedeFuncoes - REFERENCIA_SEDE_BASE.funcoes}
+                        )
+                      </span>
+                    )}
+                  </td>
+                  <td className="num">
+                    <strong>{formatarBRL(impactoNacional.sedeCentavos)}</strong>
+                  </td>
+                  <td
+                    className={`num ${
+                      impactoNacional.sedeCentavos - REFERENCIA_SEDE_BASE.centavos > 0
+                        ? 'txt-ambar'
+                        : 'txt-verde'
+                    }`}
+                  >
+                    {formatarDiferencaBRL(
+                      impactoNacional.sedeCentavos - REFERENCIA_SEDE_BASE.centavos,
+                    )}
+                  </td>
+                  <td
+                    className={`num ${
+                      impactoNacional.sedeCentavos - REFERENCIA_SEDE_BASE.centavos > 0
+                        ? 'txt-ambar'
+                        : 'txt-verde'
+                    }`}
+                  >
+                    {formatarPercentual(
+                      impactoNacional.sedeCentavos - REFERENCIA_SEDE_BASE.centavos,
+                      REFERENCIA_SEDE_BASE.centavos,
+                    )}
+                  </td>
+                  <td className="num">
+                    <button
+                      type="button"
+                      className="btn-abrir-reg"
+                      onClick={() => onAbrirRegional('SEDE')}
+                    >
+                      Abrir <ArrowRight size={13} />
+                    </button>
+                  </td>
                 </tr>
               </tbody>
               <tfoot>

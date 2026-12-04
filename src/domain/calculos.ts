@@ -5,12 +5,14 @@ import {
   REFERENCIA_SEDE_BASE,
   REFERENCIA_TOTAL_BASE,
   REFERENCIA_UDS_BASE,
+  SERVIDORES_PAF,
   valorFceCentavos,
 } from '../data/fce';
 import type {
   AlertasRegional,
   AlteracaoDiff,
   LinhaTabelaCargoFce,
+  MapaEstadosEscopos,
   MapaEstadosRegionais,
   NivelFce,
   PropostaBaseJson,
@@ -22,7 +24,8 @@ import type {
   OrganogramaEdge,
 } from '../types/organograma';
 import { ORDEM_REGIONAIS } from '../data/justificativas';
-import { construirEstadoBaseRegional } from './layout';
+import type { PropostaSedeJson } from '../data/sede';
+import { construirEstadoBaseRegional, construirEstadoSede } from './layout';
 
 export function calcularResumoRegional(nodes: UnidadeNode[]): ResumoRegional {
   let totalFuncoes = 0;
@@ -126,6 +129,25 @@ export function validarPropostaBase(proposta: PropostaBaseJson): string[] {
   return erros;
 }
 
+export function validarPropostaSede(propostaSede: PropostaSedeJson): string[] {
+  const erros: string[] = [];
+  const estado = construirEstadoSede(propostaSede);
+  const resumo = calcularResumoRegional(estado.nodes);
+  const esperadoCentavos = Math.round(propostaSede.total_valor * 100);
+
+  if (resumo.totalFuncoes !== propostaSede.total_funcoes) {
+    erros.push(
+      `${propostaSede.id}: total de funções calculado (${resumo.totalFuncoes}) difere do esperado (${propostaSede.total_funcoes}).`,
+    );
+  }
+  if (resumo.totalCentavos !== esperadoCentavos) {
+    erros.push(
+      `${propostaSede.id}: valor calculado (${formatarBRL(resumo.totalCentavos)}) difere do esperado (${formatarBRL(esperadoCentavos)}).`,
+    );
+  }
+  return erros;
+}
+
 export function detectarAlertasRegional(
   nodes: UnidadeNode[],
   edges: OrganogramaEdge[],
@@ -167,6 +189,8 @@ export function detectarAlertasRegional(
 
 export interface ResumoNacional {
   porRegional: Record<RegionalId, ResumoRegional>;
+  sedeFuncoes: number;
+  sedeCentavos: number;
   udsFuncoes: number;
   udsCentavos: number;
   nacionalFuncoes: number;
@@ -175,9 +199,15 @@ export interface ResumoNacional {
   deltaBaseFuncoes: number;
   deltaGgpafCentavos: number;
   deltaGgpafFuncoes: number;
+  pctFuncoesSede: number;
+  pctFuncoesUds: number;
+  pctServidoresComFuncaoSede: number;
+  pctServidoresComFuncaoUds: number;
 }
 
-export function calcularImpactoNacional(estados: MapaEstadosRegionais): ResumoNacional {
+export function calcularImpactoNacional(
+  estados: MapaEstadosRegionais | MapaEstadosEscopos,
+): ResumoNacional {
   const porRegional = {} as Record<RegionalId, ResumoRegional>;
   let udsFuncoes = 0;
   let udsCentavos = 0;
@@ -189,11 +219,21 @@ export function calcularImpactoNacional(estados: MapaEstadosRegionais): ResumoNa
     udsCentavos += resumo.totalCentavos;
   }
 
-  const nacionalFuncoes = udsFuncoes + REFERENCIA_SEDE_BASE.funcoes;
-  const nacionalCentavos = udsCentavos + REFERENCIA_SEDE_BASE.centavos;
+  let sedeFuncoes = REFERENCIA_SEDE_BASE.funcoes;
+  let sedeCentavos = REFERENCIA_SEDE_BASE.centavos;
+  if ('SEDE' in estados && estados.SEDE) {
+    const resumoSede = calcularResumoRegional(estados.SEDE.nodes);
+    sedeFuncoes = resumoSede.totalFuncoes;
+    sedeCentavos = resumoSede.totalCentavos;
+  }
+
+  const nacionalFuncoes = udsFuncoes + sedeFuncoes;
+  const nacionalCentavos = udsCentavos + sedeCentavos;
 
   return {
     porRegional,
+    sedeFuncoes,
+    sedeCentavos,
     udsFuncoes,
     udsCentavos,
     nacionalFuncoes,
@@ -202,6 +242,10 @@ export function calcularImpactoNacional(estados: MapaEstadosRegionais): ResumoNa
     deltaBaseFuncoes: nacionalFuncoes - REFERENCIA_TOTAL_BASE.funcoes,
     deltaGgpafCentavos: nacionalCentavos - REFERENCIA_GGPAF.totalCentavos,
     deltaGgpafFuncoes: nacionalFuncoes - REFERENCIA_GGPAF.totalFuncoes,
+    pctFuncoesSede: nacionalFuncoes > 0 ? (sedeFuncoes / nacionalFuncoes) * 100 : 0,
+    pctFuncoesUds: nacionalFuncoes > 0 ? (udsFuncoes / nacionalFuncoes) * 100 : 0,
+    pctServidoresComFuncaoSede: (sedeFuncoes / SERVIDORES_PAF.sede) * 100,
+    pctServidoresComFuncaoUds: (udsFuncoes / SERVIDORES_PAF.uds) * 100,
   };
 }
 

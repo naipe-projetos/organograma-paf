@@ -1,20 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import propostaBaseRaw from '../data/proposta-base.json';
-import { ORDEM_REGIONAIS } from '../data/justificativas';
-import { validarPropostaBase } from '../domain/calculos';
+import { ORDEM_ESCOPOS } from '../data/justificativas';
+import { SEDE_PROPOSTA_BASE, SEDE_PROPOSTA_GGPAF } from '../data/sede';
+import { validarPropostaBase, validarPropostaSede } from '../domain/calculos';
 import {
   aplicarLayoutDagre,
-  construirTodosEstadosBase,
+  construirEstadoSede,
+  construirTodosEstadosComSede,
   criarEdgePadrao,
 } from '../domain/layout';
 import type {
+  EscopoId,
   EstadoRegional,
   FuncaoItem,
-  MapaEstadosRegionais,
+  MapaEstadosEscopos,
   NivelFce,
   OrganogramaEdge,
   PropostaBaseJson,
-  RegionalId,
   TipoUnidade,
   UnidadeNode,
 } from '../types/organograma';
@@ -29,7 +31,7 @@ interface HistoricoRegional {
   futuro: EstadoRegional[];
 }
 
-type MapaHistorico = Record<RegionalId, HistoricoRegional>;
+type MapaHistorico = Record<EscopoId, HistoricoRegional>;
 
 function clonarEstado(estado: EstadoRegional): EstadoRegional {
   return {
@@ -66,17 +68,17 @@ function estadoValido(obj: unknown): obj is EstadoRegional {
   );
 }
 
-function carregarEstadosIniciais(estadosBase: MapaEstadosRegionais): MapaEstadosRegionais {
-  const resultado = {} as MapaEstadosRegionais;
-  for (const id of ORDEM_REGIONAIS) {
+function carregarEstadosIniciais(estadosBase: MapaEstadosEscopos): MapaEstadosEscopos {
+  const resultado = {} as MapaEstadosEscopos;
+  for (const id of ORDEM_ESCOPOS) {
     resultado[id] = clonarEstado(estadosBase[id]);
   }
 
   try {
     const salvo = localStorage.getItem(STORAGE_ESTADOS_KEY);
     if (!salvo) return resultado;
-    const parsed = JSON.parse(salvo) as Partial<Record<RegionalId, unknown>>;
-    for (const id of ORDEM_REGIONAIS) {
+    const parsed = JSON.parse(salvo) as Partial<Record<EscopoId, unknown>>;
+    for (const id of ORDEM_ESCOPOS) {
       if (estadoValido(parsed[id])) {
         resultado[id] = parsed[id];
       }
@@ -89,15 +91,23 @@ function carregarEstadosIniciais(estadosBase: MapaEstadosRegionais): MapaEstados
 
 function criarHistoricoVazio(): MapaHistorico {
   const mapa = {} as MapaHistorico;
-  for (const id of ORDEM_REGIONAIS) {
+  for (const id of ORDEM_ESCOPOS) {
     mapa[id] = { passado: [], futuro: [] };
   }
   return mapa;
 }
 
 export function useOrganogramaStore() {
-  const estadosBase = useMemo(() => construirTodosEstadosBase(PROPOSTA_BASE), []);
-  const errosValidacaoBase = useMemo(() => validarPropostaBase(PROPOSTA_BASE), []);
+  const estadosBase = useMemo(() => construirTodosEstadosComSede(PROPOSTA_BASE), []);
+  const estadoSedeGgpafFixo = useMemo(() => construirEstadoSede(SEDE_PROPOSTA_GGPAF), []);
+  const errosValidacaoBase = useMemo(
+    () => [
+      ...validarPropostaBase(PROPOSTA_BASE),
+      ...validarPropostaSede(SEDE_PROPOSTA_BASE),
+      ...validarPropostaSede(SEDE_PROPOSTA_GGPAF),
+    ],
+    [],
+  );
 
   useEffect(() => {
     if (errosValidacaoBase.length > 0) {
@@ -105,7 +115,7 @@ export function useOrganogramaStore() {
     }
   }, [errosValidacaoBase]);
 
-  const [estados, setEstados] = useState<MapaEstadosRegionais>(() =>
+  const [estados, setEstados] = useState<MapaEstadosEscopos>(() =>
     carregarEstadosIniciais(estadosBase),
   );
   const [historico, setHistorico] = useState<MapaHistorico>(() => criarHistoricoVazio());
@@ -123,62 +133,62 @@ export function useOrganogramaStore() {
 
   const aplicarMutacao = useCallback(
     (
-      regionalId: RegionalId,
+      escopoId: EscopoId,
       transformar: (atual: EstadoRegional) => EstadoRegional,
       registrarHistorico = true,
     ) => {
       setEstados((prev) => {
-        const atual = prev[regionalId];
+        const atual = prev[escopoId];
         const proximo = transformar(atual);
         if (proximo === atual) return prev;
 
         if (registrarHistorico) {
           const snapshotAnterior = clonarEstado(atual);
           setHistorico((histPrev) => {
-            const h = histPrev[regionalId];
+            const h = histPrev[escopoId];
             const novoPassado = [...h.passado, snapshotAnterior].slice(-LIMITE_HISTORICO);
             return {
               ...histPrev,
-              [regionalId]: { passado: novoPassado, futuro: [] },
+              [escopoId]: { passado: novoPassado, futuro: [] },
             };
           });
         }
 
         return {
           ...prev,
-          [regionalId]: proximo,
+          [escopoId]: proximo,
         };
       });
     },
     [],
   );
 
-  const registrarSnapshotManual = useCallback((regionalId: RegionalId, snapshot: EstadoRegional) => {
+  const registrarSnapshotManual = useCallback((escopoId: EscopoId, snapshot: EstadoRegional) => {
     setHistorico((histPrev) => {
-      const h = histPrev[regionalId];
+      const h = histPrev[escopoId];
       const novoPassado = [...h.passado, clonarEstado(snapshot)].slice(-LIMITE_HISTORICO);
       return {
         ...histPrev,
-        [regionalId]: { passado: novoPassado, futuro: [] },
+        [escopoId]: { passado: novoPassado, futuro: [] },
       };
     });
   }, []);
 
-  const desfazer = useCallback((regionalId: RegionalId) => {
+  const desfazer = useCallback((escopoId: EscopoId) => {
     setHistorico((histPrev) => {
-      const h = histPrev[regionalId];
+      const h = histPrev[escopoId];
       if (h.passado.length === 0) return histPrev;
       const anterior = h.passado[h.passado.length - 1];
-      const atualSnapshot = clonarEstado(estadosRef.current[regionalId]);
+      const atualSnapshot = clonarEstado(estadosRef.current[escopoId]);
 
       setEstados((prev) => ({
         ...prev,
-        [regionalId]: clonarEstado(anterior),
+        [escopoId]: clonarEstado(anterior),
       }));
 
       return {
         ...histPrev,
-        [regionalId]: {
+        [escopoId]: {
           passado: h.passado.slice(0, -1),
           futuro: [atualSnapshot, ...h.futuro].slice(0, LIMITE_HISTORICO),
         },
@@ -186,21 +196,21 @@ export function useOrganogramaStore() {
     });
   }, []);
 
-  const refazer = useCallback((regionalId: RegionalId) => {
+  const refazer = useCallback((escopoId: EscopoId) => {
     setHistorico((histPrev) => {
-      const h = histPrev[regionalId];
+      const h = histPrev[escopoId];
       if (h.futuro.length === 0) return histPrev;
       const proximo = h.futuro[0];
-      const atualSnapshot = clonarEstado(estadosRef.current[regionalId]);
+      const atualSnapshot = clonarEstado(estadosRef.current[escopoId]);
 
       setEstados((prev) => ({
         ...prev,
-        [regionalId]: clonarEstado(proximo),
+        [escopoId]: clonarEstado(proximo),
       }));
 
       return {
         ...histPrev,
-        [regionalId]: {
+        [escopoId]: {
           passado: [...h.passado, atualSnapshot].slice(-LIMITE_HISTORICO),
           futuro: h.futuro.slice(1),
         },
@@ -210,7 +220,7 @@ export function useOrganogramaStore() {
 
   const adicionarUnidade = useCallback(
     (
-      regionalId: RegionalId,
+      escopoId: EscopoId,
       tipo: TipoUnidade,
       position: { x: number; y: number },
       opcoes?: { rotulo?: string; funcoes?: FuncaoItem[]; pde_designado?: boolean; a_criar?: boolean },
@@ -224,7 +234,9 @@ export function useOrganogramaStore() {
             ? 'PVPAF-Novo Posto'
             : tipo === 'CRPAF'
               ? 'CRPAF'
-              : 'Nova Unidade');
+              : tipo === 'SEDE'
+                ? 'Nova Coordenação / Posto'
+                : 'Nova Unidade');
 
       const funcoesPadrao: FuncaoItem[] =
         opcoes?.funcoes ??
@@ -232,7 +244,9 @@ export function useOrganogramaStore() {
           ? [{ id: criarIdUnico('fn'), cargo: 'Coordenador Estadual', fce: 9 }]
           : tipo === 'PVPAF'
             ? [{ id: criarIdUnico('fn'), cargo: 'Chefe de posto', fce: opcoes?.pde_designado === false ? 5 : 7 }]
-            : []);
+            : tipo === 'SEDE'
+              ? [{ id: criarIdUnico('fn'), cargo: 'Chefe de posto', fce: 8 }]
+              : []);
 
       const novoNo: UnidadeNode = {
         id,
@@ -247,7 +261,7 @@ export function useOrganogramaStore() {
         },
       };
 
-      aplicarMutacao(regionalId, (atual) => ({
+      aplicarMutacao(escopoId, (atual) => ({
         ...atual,
         nodes: [...atual.nodes, novoNo],
       }));
@@ -257,9 +271,9 @@ export function useOrganogramaStore() {
   );
 
   const atualizarNodesSemHistorico = useCallback(
-    (regionalId: RegionalId, updater: (nodes: UnidadeNode[]) => UnidadeNode[]) => {
+    (escopoId: EscopoId, updater: (nodes: UnidadeNode[]) => UnidadeNode[]) => {
       aplicarMutacao(
-        regionalId,
+        escopoId,
         (atual) => ({
           ...atual,
           nodes: updater(atual.nodes),
@@ -271,8 +285,8 @@ export function useOrganogramaStore() {
   );
 
   const atualizarEdgesComHistorico = useCallback(
-    (regionalId: RegionalId, updater: (edges: OrganogramaEdge[]) => OrganogramaEdge[]) => {
-      aplicarMutacao(regionalId, (atual) => ({
+    (escopoId: EscopoId, updater: (edges: OrganogramaEdge[]) => OrganogramaEdge[]) => {
+      aplicarMutacao(escopoId, (atual) => ({
         ...atual,
         edges: updater(atual.edges),
       }));
@@ -281,9 +295,9 @@ export function useOrganogramaStore() {
   );
 
   const conectarUnidades = useCallback(
-    (regionalId: RegionalId, source: string, target: string) => {
+    (escopoId: EscopoId, source: string, target: string) => {
       if (!source || !target || source === target) return;
-      aplicarMutacao(regionalId, (atual) => {
+      aplicarMutacao(escopoId, (atual) => {
         const jaExiste = atual.edges.some((e) => e.source === source && e.target === target);
         if (jaExiste) return atual;
         return {
@@ -296,10 +310,10 @@ export function useOrganogramaStore() {
   );
 
   const renomearUnidade = useCallback(
-    (regionalId: RegionalId, nodeId: string, novoRotulo: string) => {
+    (escopoId: EscopoId, nodeId: string, novoRotulo: string) => {
       const limpo = novoRotulo.trim();
       if (!limpo) return;
-      aplicarMutacao(regionalId, (atual) => ({
+      aplicarMutacao(escopoId, (atual) => ({
         ...atual,
         nodes: atual.nodes.map((n) =>
           n.id === nodeId ? { ...n, data: { ...n.data, rotulo: limpo } } : n,
@@ -311,11 +325,11 @@ export function useOrganogramaStore() {
 
   const atualizarMetadadosUnidade = useCallback(
     (
-      regionalId: RegionalId,
+      escopoId: EscopoId,
       nodeId: string,
       patch: Partial<{ pde_designado: boolean; a_criar: boolean; obs: string }>,
     ) => {
-      aplicarMutacao(regionalId, (atual) => ({
+      aplicarMutacao(escopoId, (atual) => ({
         ...atual,
         nodes: atual.nodes.map((n) =>
           n.id === nodeId ? { ...n, data: { ...n.data, ...patch } } : n,
@@ -326,8 +340,8 @@ export function useOrganogramaStore() {
   );
 
   const duplicarUnidade = useCallback(
-    (regionalId: RegionalId, nodeId: string) => {
-      aplicarMutacao(regionalId, (atual) => {
+    (escopoId: EscopoId, nodeId: string) => {
+      aplicarMutacao(escopoId, (atual) => {
         const origem = atual.nodes.find((n) => n.id === nodeId);
         if (!origem) return atual;
         const copiaId = criarIdUnico(origem.data.tipo.toLowerCase());
@@ -359,10 +373,10 @@ export function useOrganogramaStore() {
   );
 
   const apagarUnidades = useCallback(
-    (regionalId: RegionalId, nodeIds: string[]) => {
+    (escopoId: EscopoId, nodeIds: string[]) => {
       if (nodeIds.length === 0) return;
       const removerSet = new Set(nodeIds);
-      aplicarMutacao(regionalId, (atual) => ({
+      aplicarMutacao(escopoId, (atual) => ({
         nodes: atual.nodes.filter((n) => !removerSet.has(n.id)),
         edges: atual.edges.filter((e) => !removerSet.has(e.source) && !removerSet.has(e.target)),
       }));
@@ -371,10 +385,10 @@ export function useOrganogramaStore() {
   );
 
   const apagarArestas = useCallback(
-    (regionalId: RegionalId, edgeIds: string[]) => {
+    (escopoId: EscopoId, edgeIds: string[]) => {
       if (edgeIds.length === 0) return;
       const removerSet = new Set(edgeIds);
-      aplicarMutacao(regionalId, (atual) => ({
+      aplicarMutacao(escopoId, (atual) => ({
         ...atual,
         edges: atual.edges.filter((e) => !removerSet.has(e.id)),
       }));
@@ -383,13 +397,13 @@ export function useOrganogramaStore() {
   );
 
   const adicionarFuncao = useCallback(
-    (regionalId: RegionalId, nodeId: string, cargo: string, fce: NivelFce | null) => {
+    (escopoId: EscopoId, nodeId: string, cargo: string, fce: NivelFce | null) => {
       const novaFn: FuncaoItem = {
         id: criarIdUnico('fn'),
         cargo: cargo.trim() || 'Assistente',
         fce,
       };
-      aplicarMutacao(regionalId, (atual) => ({
+      aplicarMutacao(escopoId, (atual) => ({
         ...atual,
         nodes: atual.nodes.map((n) =>
           n.id === nodeId
@@ -403,12 +417,12 @@ export function useOrganogramaStore() {
 
   const atualizarFuncao = useCallback(
     (
-      regionalId: RegionalId,
+      escopoId: EscopoId,
       nodeId: string,
       funcaoId: string,
       patch: Partial<{ cargo: string; fce: NivelFce | null }>,
     ) => {
-      aplicarMutacao(regionalId, (atual) => ({
+      aplicarMutacao(escopoId, (atual) => ({
         ...atual,
         nodes: atual.nodes.map((n) => {
           if (n.id !== nodeId) return n;
@@ -426,8 +440,8 @@ export function useOrganogramaStore() {
   );
 
   const removerFuncao = useCallback(
-    (regionalId: RegionalId, nodeId: string, funcaoId: string) => {
-      aplicarMutacao(regionalId, (atual) => ({
+    (escopoId: EscopoId, nodeId: string, funcaoId: string) => {
+      aplicarMutacao(escopoId, (atual) => ({
         ...atual,
         nodes: atual.nodes.map((n) => {
           if (n.id !== nodeId) return n;
@@ -445,9 +459,9 @@ export function useOrganogramaStore() {
   );
 
   const moverFuncaoEntreUnidades = useCallback(
-    (regionalId: RegionalId, origemNodeId: string, funcaoId: string, destinoNodeId: string) => {
+    (escopoId: EscopoId, origemNodeId: string, funcaoId: string, destinoNodeId: string) => {
       if (origemNodeId === destinoNodeId) return;
-      aplicarMutacao(regionalId, (atual) => {
+      aplicarMutacao(escopoId, (atual) => {
         const origem = atual.nodes.find((n) => n.id === origemNodeId);
         const fn = origem?.data.funcoes.find((f) => f.id === funcaoId);
         if (!fn) return atual;
@@ -481,8 +495,8 @@ export function useOrganogramaStore() {
   );
 
   const reorganizarLayout = useCallback(
-    (regionalId: RegionalId) => {
-      aplicarMutacao(regionalId, (atual) => ({
+    (escopoId: EscopoId) => {
+      aplicarMutacao(escopoId, (atual) => ({
         ...atual,
         nodes: aplicarLayoutDagre(atual.nodes, atual.edges),
       }));
@@ -491,14 +505,14 @@ export function useOrganogramaStore() {
   );
 
   const restaurarBase = useCallback(
-    (regionalId: RegionalId) => {
-      aplicarMutacao(regionalId, () => clonarEstado(estadosBase[regionalId]));
+    (escopoId: EscopoId) => {
+      aplicarMutacao(escopoId, () => clonarEstado(estadosBase[escopoId]));
     },
     [aplicarMutacao, estadosBase],
   );
 
   const importarEstadoRegional = useCallback(
-    (regionalId: RegionalId, jsonTexto: string): { ok: boolean; erro?: string } => {
+    (escopoId: EscopoId, jsonTexto: string): { ok: boolean; erro?: string } => {
       try {
         const parsed = JSON.parse(jsonTexto) as {
           estado?: unknown;
@@ -512,7 +526,7 @@ export function useOrganogramaStore() {
             erro: 'Arquivo JSON inválido: não contém unidades e conectores no formato esperado.',
           };
         }
-        aplicarMutacao(regionalId, () => clonarEstado(candidato));
+        aplicarMutacao(escopoId, () => clonarEstado(candidato));
         return { ok: true };
       } catch {
         return { ok: false, erro: 'Não foi possível ler o JSON selecionado.' };
@@ -524,6 +538,7 @@ export function useOrganogramaStore() {
   return {
     estados,
     estadosBase,
+    estadoSedeGgpafFixo,
     errosValidacaoBase,
     historico,
     desfazer,

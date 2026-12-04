@@ -1,7 +1,7 @@
 import { toPng } from 'html-to-image';
 import { jsPDF } from 'jspdf';
 import { formatarBRL } from '../data/fce';
-import type { EstadoRegional, RegionalId, ResumoRegional } from '../types/organograma';
+import type { EscopoId, EstadoRegional, ResumoRegional } from '../types/organograma';
 
 function formatarCarimboArquivo(data: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -19,7 +19,7 @@ export function formatarDataHoraBR(data: Date): string {
 }
 
 export function exportarJsonRegional(
-  regionalId: RegionalId,
+  regionalId: EscopoId,
   regionalNome: string,
   estado: EstadoRegional,
   resumo: ResumoRegional,
@@ -62,7 +62,7 @@ async function capturarElementoComoPng(elemento: HTMLElement): Promise<string> {
 
 export async function exportarPngRegional(
   elemento: HTMLElement,
-  regionalId: RegionalId,
+  regionalId: EscopoId,
   regionalNome: string,
 ): Promise<void> {
   const agora = new Date();
@@ -118,7 +118,7 @@ export async function exportarPngRegional(
 
 export async function exportarPdfRegional(
   elemento: HTMLElement,
-  regionalId: RegionalId,
+  regionalId: EscopoId,
   regionalNome: string,
   resumo: ResumoRegional,
 ): Promise<void> {

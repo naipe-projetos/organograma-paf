@@ -1,8 +1,8 @@
 import type { Edge, Node } from '@xyflow/react';
 
-export type NivelFce = 3 | 4 | 5 | 7 | 8 | 9 | 11;
+export type NivelFce = 3 | 4 | 5 | 7 | 8 | 9 | 11 | 13 | 15;
 
-export type TipoUnidade = 'CRPAF' | 'CVPAF' | 'PVPAF' | 'CAIXA';
+export type TipoUnidade = 'CRPAF' | 'CVPAF' | 'PVPAF' | 'CAIXA' | 'SEDE';
 
 export type RegionalId =
   | 'CRPAF-CO'
@@ -11,7 +11,9 @@ export type RegionalId =
   | 'CRPAF-S'
   | 'CRPAF-SE';
 
-export type AbaAtiva = RegionalId | 'BRASIL';
+export type EscopoId = 'SEDE' | RegionalId;
+
+export type AbaAtiva = EscopoId | 'BRASIL';
 
 export interface FuncaoItem {
   id: string;
@@ -41,6 +43,7 @@ export interface EstadoRegional {
 }
 
 export type MapaEstadosRegionais = Record<RegionalId, EstadoRegional>;
+export type MapaEstadosEscopos = Record<EscopoId, EstadoRegional>;
 
 export interface FuncaoJson {
   cargo: string;
@@ -125,7 +128,7 @@ export interface SessaoUsuario {
   unidade: string;
   municipio_informado: string;
   uf_informada: string;
-  crpaf_escolhida: RegionalId;
+  crpaf_escolhida: EscopoId;
   cidade_ip: string;
   estado_ip: string;
   pais_ip: string;

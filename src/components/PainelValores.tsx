@@ -6,20 +6,19 @@ import {
   formatarFce,
   formatarPercentual,
   REFERENCIA_GGPAF,
-  REFERENCIA_SEDE_BASE,
   REFERENCIA_TOTAL_BASE,
 } from '../data/fce';
 import { NOTAS_REGIONAIS } from '../data/justificativas';
 import type { ResumoNacional } from '../domain/calculos';
 import type {
   AlertasRegional,
-  RegionalId,
+  EscopoId,
   ResultadoComparacao,
   ResumoRegional,
 } from '../types/organograma';
 
 interface PainelValoresProps {
-  regionalId: RegionalId;
+  regionalId: EscopoId;
   regionalNome: string;
   resumoAtual: ResumoRegional;
   resumoBase: ResumoRegional;
@@ -52,11 +51,11 @@ export function PainelValores({
     <aside className="painel-valores" aria-label="Painel de valores da regional">
       <div className="painel-cabecalho">
         <span className="painel-tag">
-          {regionalId} · {regionalNome}
+          {regionalId === 'SEDE' ? 'SEDE · GGPAF (Proposta da Base)' : `${regionalId} · ${regionalNome}`}
         </span>
         <div className="painel-total-principal">
           <div>
-            <small>Regional montada</small>
+            <small>{regionalId === 'SEDE' ? 'Sede montada' : 'Regional montada'}</small>
             <strong>{formatarBRL(resumoAtual.totalCentavos)}</strong>
           </div>
           <span className="pill-funcoes">
@@ -71,12 +70,20 @@ export function PainelValores({
             <span>{formatarBRL(resumoBase.totalCentavos)}</span>
           </div>
           <div className="delta-destaque">
-            <span>Diferença</span>
+            <span>Diferença vs. Base</span>
             <strong>
               {formatarDiferencaBRL(deltaRegionalCentavos)} (
               {formatarPercentual(deltaRegionalCentavos, resumoBase.totalCentavos)})
             </strong>
           </div>
+          {regionalId === 'SEDE' && (
+            <div className="delta-sub">
+              vs. Sede GGPAF ({formatarBRL(REFERENCIA_GGPAF.sedeCentavos)}):{' '}
+              <strong>
+                {formatarDiferencaBRL(resumoAtual.totalCentavos - REFERENCIA_GGPAF.sedeCentavos)}
+              </strong>
+            </div>
+          )}
           {deltaRegionalFuncoes !== 0 && (
             <div className="delta-sub">
               {deltaRegionalFuncoes > 0 ? `+${deltaRegionalFuncoes}` : deltaRegionalFuncoes}{' '}
@@ -103,9 +110,9 @@ export function PainelValores({
             </strong>
           </div>
           <div>
-            <span>Sede (fixo)</span>
+            <span>Sede (GGPAF)</span>
             <strong>
-              {REFERENCIA_SEDE_BASE.funcoes} fn. · {formatarBRL(REFERENCIA_SEDE_BASE.centavos)}
+              {impactoNacional.sedeFuncoes} fn. · {formatarBRL(impactoNacional.sedeCentavos)}
             </strong>
           </div>
           <div>

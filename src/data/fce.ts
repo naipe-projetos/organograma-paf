@@ -6,6 +6,8 @@ import type { NivelFce } from '../types/organograma';
  * Todos os valores são armazenados em centavos inteiros para evitar erros de ponto flutuante.
  */
 export const FCE_CENTAVOS: Record<NivelFce, number> = {
+  15: 1219647,
+  13: 865181,
   11: 519387,
   9: 349847,
   8: 335601,
@@ -16,8 +18,9 @@ export const FCE_CENTAVOS: Record<NivelFce, number> = {
 };
 
 export const NIVEIS_FCE_ORDENADOS: NivelFce[] = [3, 4, 5, 7, 8, 9, 11];
+export const NIVEIS_FCE_SEDE_ORDENADOS: NivelFce[] = [3, 4, 5, 7, 8, 9, 11, 13, 15];
 
-export const NIVEIS_FCE_DECRESCENTE: NivelFce[] = [11, 9, 8, 7, 5, 4, 3];
+export const NIVEIS_FCE_DECRESCENTE: NivelFce[] = [15, 13, 11, 9, 8, 7, 5, 4, 3];
 
 export function valorFceCentavos(fce: NivelFce | null | undefined): number {
   if (fce == null) return 0;
@@ -87,4 +90,11 @@ export const REFERENCIA_ATUAL = {
   udsCentavos: 14120909, // R$ 141.209,09
   totalFuncoes: 84,
   totalCentavos: 22732095, // R$ 227.320,95
+};
+
+/** Quantitativo de servidores no PAF (fonte: apresentação PAF em rede, slide 4) */
+export const SERVIDORES_PAF = {
+  sede: 62,
+  uds: 343,
+  total: 405,
 };

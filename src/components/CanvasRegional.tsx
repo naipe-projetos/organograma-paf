@@ -35,8 +35,8 @@ import {
 } from 'lucide-react';
 import { MIME_PECA_ORGANOGRAMA, UnidadeNodeMemo, type PayloadArrasto } from './UnidadeNode';
 import type {
+  EscopoId,
   EstadoRegional,
-  RegionalId,
   ResultadoComparacao,
   TipoUnidade,
   UnidadeNode,
@@ -47,7 +47,7 @@ const NODE_TYPES: NodeTypes = {
 };
 
 interface CanvasRegionalProps {
-  regionalId: RegionalId;
+  regionalId: EscopoId;
   estado: EstadoRegional;
   somenteLeitura: boolean;
   modoComparacao: boolean;

@@ -1,4 +1,4 @@
-import type { RegionalId, SessaoUsuario } from '../types/organograma';
+import type { EscopoId, RegionalId, SessaoUsuario } from '../types/organograma';
 
 // ponytail: client-side SHA-256 é uma barreira simples de compartilhamento interno,
 // igual ao mapa-cobertura-paf, não controle criptográfico de servidor.
@@ -40,7 +40,8 @@ export const UFS_BRASIL: ReadonlyArray<{ sigla: string; nome: string }> = [
   { sigla: 'TO', nome: 'Tocantins' },
 ];
 
-export const OPCOES_CRPAF: ReadonlyArray<{ id: RegionalId; sigla: string; nome: string; ufs: string }> = [
+export const OPCOES_CRPAF: ReadonlyArray<{ id: EscopoId; sigla: string; nome: string; ufs: string }> = [
+  { id: 'SEDE', sigla: 'Sede', nome: 'Sede (GGPAF)', ufs: 'Anvisa Brasília' },
   { id: 'CRPAF-CO', sigla: 'CO', nome: 'Centro-Oeste', ufs: 'DF, MS, MT, GO, TO' },
   { id: 'CRPAF-N', sigla: 'N', nome: 'Norte', ufs: 'AC, AM, AP, PA, RO, RR' },
   { id: 'CRPAF-NE', sigla: 'NE', nome: 'Nordeste', ufs: 'AL, BA, CE, MA, PB, PE, PI, RN, SE' },
@@ -179,7 +180,7 @@ export async function registrarAcessoPlanilha(payload: SessaoUsuario): Promise<v
 
 export interface PayloadEnvioProposta {
   tipo: 'proposta_organograma';
-  regional_id: RegionalId;
+  regional_id: EscopoId;
   regional_nome: string;
   nome: string;
   unidade: string;

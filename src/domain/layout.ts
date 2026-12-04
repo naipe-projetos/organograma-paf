@@ -1,6 +1,8 @@
 import dagre from '@dagrejs/dagre';
+import { SEDE_PROPOSTA_BASE, type PropostaSedeJson } from '../data/sede';
 import type {
   EstadoRegional,
+  MapaEstadosEscopos,
   MapaEstadosRegionais,
   OrganogramaEdge,
   PropostaBaseJson,
@@ -142,10 +144,52 @@ export function construirEstadoBaseRegional(regional: RegionalJson): EstadoRegio
   };
 }
 
+export function construirEstadoSede(propostaSede: PropostaSedeJson): EstadoRegional {
+  const nodes: UnidadeNode[] = [];
+  const edges: OrganogramaEdge[] = [];
+
+  for (const unidade of propostaSede.unidades) {
+    const ehTopo = !unidade.pai;
+    nodes.push({
+      id: unidade.id,
+      type: 'unidade',
+      position: { x: 0, y: 0 },
+      data: {
+        baseId: unidade.id,
+        tipo: ehTopo ? 'CRPAF' : unidade.destaqueAmbar ? 'SEDE' : 'CVPAF',
+        rotulo: unidade.rotulo,
+        obs: unidade.obs,
+        pde_designado: unidade.destaqueAmbar ? false : undefined,
+        funcoes: unidade.funcoes.map((f, idx) => ({
+          id: `${unidade.id}::fn-${idx}`,
+          cargo: f.cargo,
+          fce: f.fce,
+        })),
+      },
+    });
+
+    if (unidade.pai) {
+      edges.push(criarEdgePadrao(unidade.pai, unidade.id));
+    }
+  }
+
+  return {
+    nodes: aplicarLayoutDagre(nodes, edges),
+    edges,
+  };
+}
+
 export function construirTodosEstadosBase(proposta: PropostaBaseJson): MapaEstadosRegionais {
   const mapa = {} as MapaEstadosRegionais;
   for (const regional of proposta.regionais) {
     mapa[regional.id as RegionalId] = construirEstadoBaseRegional(regional);
   }
   return mapa;
+}
+
+export function construirTodosEstadosComSede(proposta: PropostaBaseJson): MapaEstadosEscopos {
+  return {
+    SEDE: construirEstadoSede(SEDE_PROPOSTA_BASE),
+    ...construirTodosEstadosBase(proposta),
+  };
 }

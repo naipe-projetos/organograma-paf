@@ -26,9 +26,10 @@ A compilação gera os arquivos estáticos em `dist/`, já configurados com `bas
 
 ## Como atualizar os dados em `src/data/`
 
-- `src/data/fce.ts`: valores mensais das FCEs (Lei nº 11.526/2007, Anexo I, tabela f, jan/2026) armazenados em centavos inteiros, além das referências fixas da Sede (28 funções, R$ 99.124,42), da proposta GGPAF e da estrutura atual.
+- `src/data/fce.ts`: valores mensais das FCEs 03 a 15 (Lei nº 11.526/2007, Anexo I, tabela f, jan/2026) armazenados em centavos inteiros, quantitativo de servidores (62 na Sede e 343 nas UDs) e referências fixas da Proposta da Base, da GGPAF e da estrutura atual.
+- `src/data/sede.ts`: estrutura da Sede proposta pela GGPAF (fixa, 41 funções, R$ 137.345,71) e estrutura da Sede na Proposta da Base (editável, 28 funções, R$ 99.124,42).
 - `src/data/proposta-base.json`: estrutura das 5 CRPAFs, suas CVPAFs, PVPAFs, flags `pde_designado` e `a_criar`, funções e totais de conferência (`total_funcoes` e `total_valor`).
-- `src/data/justificativas.ts`: textos resumidos dos critérios de cada regional exibidos no painel lateral.
+- `src/data/justificativas.ts`: textos resumidos dos critérios da Sede e de cada regional exibidos no painel lateral.
 
 Sempre que alterar `fce.ts` ou `proposta-base.json`, rode `npm test`. A validação inicial confere cada regional centavo por centavo contra os totais de referência; se houver divergência, o teste falha e a página exibe um alerta na tela e no console.
 

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import propostaBaseRaw from '../data/proposta-base.json';
+import { SEDE_PROPOSTA_BASE, SEDE_PROPOSTA_GGPAF } from '../data/sede';
 import {
   formatarBRL,
+  REFERENCIA_GGPAF,
+  REFERENCIA_SEDE_BASE,
   REFERENCIA_TOTAL_BASE,
   REFERENCIA_UDS_BASE,
   valorFceCentavos,
@@ -13,8 +16,13 @@ import {
   compararComPropostaBase,
   detectarAlertasRegional,
   validarPropostaBase,
+  validarPropostaSede,
 } from './calculos';
-import { construirTodosEstadosBase } from './layout';
+import {
+  construirEstadoSede,
+  construirTodosEstadosBase,
+  construirTodosEstadosComSede,
+} from './layout';
 
 const propostaBase = propostaBaseRaw as PropostaBaseJson;
 
@@ -138,5 +146,45 @@ describe('Cálculos do Organograma PAF (Proposta da Base)', () => {
     expect(alertas.caixasSoltas[0].nodeId).toBe('caixa-nova');
     expect(alertas.funcoesSemFce).toHaveLength(1);
     expect(alertas.funcoesSemFce[0].funcaoId).toBe('fn-sem-fce');
+  });
+
+  it('Sede: organograma fixo da GGPAF (41 fn. / R$ 137.345,71) e Proposta da Base (28 fn. / R$ 99.124,42) batem centavo por centavo', () => {
+    expect(validarPropostaSede(SEDE_PROPOSTA_GGPAF)).toEqual([]);
+    expect(validarPropostaSede(SEDE_PROPOSTA_BASE)).toEqual([]);
+
+    const resumoGgpaf = calcularResumoRegional(construirEstadoSede(SEDE_PROPOSTA_GGPAF).nodes);
+    expect(resumoGgpaf.totalFuncoes).toBe(REFERENCIA_GGPAF.sedeFuncoes);
+    expect(resumoGgpaf.totalCentavos).toBe(REFERENCIA_GGPAF.sedeCentavos);
+
+    const resumoBaseSede = calcularResumoRegional(construirEstadoSede(SEDE_PROPOSTA_BASE).nodes);
+    expect(resumoBaseSede.totalFuncoes).toBe(REFERENCIA_SEDE_BASE.funcoes);
+    expect(resumoBaseSede.totalCentavos).toBe(REFERENCIA_SEDE_BASE.centavos);
+  });
+
+  it('Sede editável: incluir um Assessor FCE 08 na GGPAF atualiza o total da Sede, o nacional e a proporção Sede × UDs', () => {
+    const estados = construirTodosEstadosComSede(propostaBase);
+    const sedeEditada = {
+      ...estados.SEDE,
+      nodes: estados.SEDE.nodes.map((node) =>
+        node.id === 'SEDE-GGPAF'
+          ? {
+              ...node,
+              data: {
+                ...node.data,
+                funcoes: [
+                  ...node.data.funcoes,
+                  { id: 'novo-assessor', cargo: 'Assessor', fce: 8 as const },
+                ],
+              },
+            }
+          : node,
+      ),
+    };
+
+    const impacto = calcularImpactoNacional({ ...estados, SEDE: sedeEditada });
+    expect(impacto.sedeFuncoes).toBe(29);
+    expect(impacto.sedeCentavos).toBe(REFERENCIA_SEDE_BASE.centavos + valorFceCentavos(8));
+    expect(impacto.nacionalFuncoes).toBe(111);
+    expect(impacto.nacionalCentavos).toBe(REFERENCIA_TOTAL_BASE.centavos + valorFceCentavos(8));
   });
 });

@@ -9,7 +9,7 @@ import {
   validarSenhaAcesso,
   type GeoInfo,
 } from '../config/acesso';
-import type { RegionalId, SessaoUsuario } from '../types/organograma';
+import type { EscopoId, SessaoUsuario } from '../types/organograma';
 
 interface TelaAcessoProps {
   onAutenticado: (sessao: SessaoUsuario) => void;
@@ -19,7 +19,7 @@ export function TelaAcesso({ onAutenticado }: TelaAcessoProps) {
   const [nome, setNome] = useState('');
   const [municipio, setMunicipio] = useState('');
   const [uf, setUf] = useState('');
-  const [crpaf, setCrpaf] = useState<RegionalId | ''>('');
+  const [crpaf, setCrpaf] = useState<EscopoId | ''>('');
   const [unidade, setUnidade] = useState('');
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
@@ -84,7 +84,7 @@ export function TelaAcesso({ onAutenticado }: TelaAcessoProps) {
       return;
     }
     if (!crpaf) {
-      setErro('Por favor, escolha qual CRPAF você deseja montar.');
+      setErro('Por favor, escolha a Sede ou qual CRPAF você deseja montar.');
       return;
     }
 
@@ -121,8 +121,8 @@ export function TelaAcesso({ onAutenticado }: TelaAcessoProps) {
           <div className="gate-badge">PAF / Anvisa • Acesso Restrito</div>
           <h1>PAF em rede — Monte o organograma da sua regional</h1>
           <p>
-            Identifique-se e escolha a sua CRPAF para abrir o organograma montado na Proposta da
-            Base e testar ajustes nas funções e unidades.
+            Identifique-se e escolha a Sede ou a sua CRPAF para abrir o organograma montado na
+            Proposta da Base e testar ajustes nas funções e unidades.
           </p>
         </div>
 
@@ -183,8 +183,12 @@ export function TelaAcesso({ onAutenticado }: TelaAcessoProps) {
             </div>
 
             <div className="gate-field">
-              <label>Escolha a CRPAF para montar *</label>
-              <div className="crpaf-selector-grid" role="radiogroup" aria-label="Escolha a CRPAF">
+              <label>Escolha a Sede ou a CRPAF para montar *</label>
+              <div
+                className="crpaf-selector-grid"
+                role="radiogroup"
+                aria-label="Escolha a Sede ou a CRPAF"
+              >
                 {OPCOES_CRPAF.map((op) => {
                   const selecionada = crpaf === op.id;
                   return (
@@ -193,10 +197,10 @@ export function TelaAcesso({ onAutenticado }: TelaAcessoProps) {
                       type="button"
                       role="radio"
                       aria-checked={selecionada}
-                      className={`crpaf-option ${selecionada ? 'selecionada' : ''}`}
+                      className={`crpaf-option ${op.id === 'SEDE' ? 'opcao-sede' : ''} ${selecionada ? 'selecionada' : ''}`}
                       onClick={() => setCrpaf(op.id)}
                     >
-                      <span className="crpaf-option-id">{op.id}</span>
+                      <span className="crpaf-option-id">{op.id === 'SEDE' ? 'SEDE' : op.id}</span>
                       <span className="crpaf-option-nome">{op.nome}</span>
                     </button>
                   );

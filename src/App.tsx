@@ -4,21 +4,22 @@ import {
   CONFIG_ACESSO,
   enviarPropostaPlanilha,
 } from './config/acesso';
-import { formatarBRL, formatarDiferencaBRL } from './data/fce';
-import { ORDEM_REGIONAIS } from './data/justificativas';
+import { formatarBRL, formatarDiferencaBRL, REFERENCIA_SEDE_BASE } from './data/fce';
+import { NOTAS_REGIONAIS, ORDEM_ESCOPOS } from './data/justificativas';
 import {
   calcularImpactoNacional,
   calcularResumoRegional,
   compararComPropostaBase,
   detectarAlertasRegional,
 } from './domain/calculos';
-import { PROPOSTA_BASE, useOrganogramaStore } from './hooks/useOrganogramaStore';
+import { useOrganogramaStore } from './hooks/useOrganogramaStore';
 import { OrganogramaAcoesContext } from './context/OrganogramaAcoesContext';
 import { TelaAcesso } from './components/TelaAcesso';
 import { Cabecalho } from './components/Cabecalho';
 import { MenuPecas } from './components/MenuPecas';
 import { CanvasRegional } from './components/CanvasRegional';
 import { PainelValores } from './components/PainelValores';
+import { PainelSedeFixo } from './components/PainelSedeFixo';
 import { ResumoBrasil } from './components/ResumoBrasil';
 import { ModalAjuda } from './components/ModalAjuda';
 import {
@@ -26,7 +27,7 @@ import {
   exportarPdfRegional,
   exportarPngRegional,
 } from './utils/exportacao';
-import type { AbaAtiva, RegionalId, SessaoUsuario } from './types/organograma';
+import type { AbaAtiva, EscopoId, SessaoUsuario } from './types/organograma';
 
 function lerSessaoSalva(): SessaoUsuario | null {
   try {
@@ -77,7 +78,9 @@ export function App() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  const regionalAtualId: RegionalId = abaAtiva === 'BRASIL' ? (sessao?.crpaf_escolhida ?? 'CRPAF-CO') : abaAtiva;
+  const escopoAtualId: EscopoId =
+    abaAtiva === 'BRASIL' ? (sessao?.crpaf_escolhida ?? 'CRPAF-CO') : abaAtiva;
+  const ehAbaSede = abaAtiva === 'SEDE';
 
   // Atalhos globais de desfazer / refazer / Esc
   useEffect(() => {
@@ -98,40 +101,37 @@ export function App() {
       const ctrl = e.ctrlKey || e.metaKey;
       if (ctrl && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         e.preventDefault();
-        store.desfazer(regionalAtualId);
+        store.desfazer(escopoAtualId);
       } else if (
         (ctrl && e.key.toLowerCase() === 'y') ||
         (ctrl && e.shiftKey && e.key.toLowerCase() === 'z')
       ) {
         e.preventDefault();
-        store.refazer(regionalAtualId);
+        store.refazer(escopoAtualId);
       }
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [sessao, abaAtiva, ehMobile, regionalAtualId, store]);
+  }, [sessao, abaAtiva, ehMobile, escopoAtualId, store]);
 
   const impactoNacional = useMemo(
     () => calcularImpactoNacional(store.estados),
     [store.estados],
   );
 
-  const alteradasPorRegional = useMemo(() => {
-    const mapa = {} as Record<RegionalId, boolean>;
-    for (const id of ORDEM_REGIONAIS) {
+  const alteradasPorEscopo = useMemo(() => {
+    const mapa = {} as Record<EscopoId, boolean>;
+    for (const id of ORDEM_ESCOPOS) {
       const diff = compararComPropostaBase(store.estados[id].nodes, store.estadosBase[id].nodes);
       mapa[id] = diff.alteracoes.length > 0;
     }
     return mapa;
   }, [store.estados, store.estadosBase]);
 
-  const regionalMeta = useMemo(
-    () => PROPOSTA_BASE.regionais.find((r) => r.id === regionalAtualId)!,
-    [regionalAtualId],
-  );
+  const escopoNome = NOTAS_REGIONAIS[escopoAtualId].nome;
 
-  const estadoAtual = store.estados[regionalAtualId];
-  const estadoBase = store.estadosBase[regionalAtualId];
+  const estadoAtual = store.estados[escopoAtualId];
+  const estadoBase = store.estadosBase[escopoAtualId];
 
   const resumoAtual = useMemo(() => calcularResumoRegional(estadoAtual.nodes), [estadoAtual.nodes]);
   const resumoBase = useMemo(() => calcularResumoRegional(estadoBase.nodes), [estadoBase.nodes]);
@@ -159,11 +159,11 @@ export function App() {
         setOrigemConectorId(null);
         return;
       }
-      store.conectarUnidades(regionalAtualId, origemConectorId, nodeId);
+      store.conectarUnidades(escopoAtualId, origemConectorId, nodeId);
       setOrigemConectorId(null);
       exibirStatus('Conector criado entre as unidades.');
     },
-    [origemConectorId, regionalAtualId, store, exibirStatus],
+    [origemConectorId, escopoAtualId, store, exibirStatus],
   );
 
   const contextoAcoes = useMemo(
@@ -177,24 +177,27 @@ export function App() {
       caixasSoltasIds,
       onCliqueModoConector: handleCliqueModoConector,
       onRenomearUnidade: (nodeId: string, novoRotulo: string) =>
-        store.renomearUnidade(regionalAtualId, nodeId, novoRotulo),
+        store.renomearUnidade(escopoAtualId, nodeId, novoRotulo),
       onAtualizarMetadados: (
         nodeId: string,
         patch: Partial<{ pde_designado: boolean; a_criar: boolean; obs: string }>,
-      ) => store.atualizarMetadadosUnidade(regionalAtualId, nodeId, patch),
-      onDuplicarUnidade: (nodeId: string) => store.duplicarUnidade(regionalAtualId, nodeId),
-      onApagarUnidade: (nodeId: string) => store.apagarUnidades(regionalAtualId, [nodeId]),
-      onAdicionarFuncao: (nodeId: string, cargo: string, fce: Parameters<typeof store.adicionarFuncao>[3]) =>
-        store.adicionarFuncao(regionalAtualId, nodeId, cargo, fce),
+      ) => store.atualizarMetadadosUnidade(escopoAtualId, nodeId, patch),
+      onDuplicarUnidade: (nodeId: string) => store.duplicarUnidade(escopoAtualId, nodeId),
+      onApagarUnidade: (nodeId: string) => store.apagarUnidades(escopoAtualId, [nodeId]),
+      onAdicionarFuncao: (
+        nodeId: string,
+        cargo: string,
+        fce: Parameters<typeof store.adicionarFuncao>[3],
+      ) => store.adicionarFuncao(escopoAtualId, nodeId, cargo, fce),
       onAtualizarFuncao: (
         nodeId: string,
         funcaoId: string,
         patch: Parameters<typeof store.atualizarFuncao>[3],
-      ) => store.atualizarFuncao(regionalAtualId, nodeId, funcaoId, patch),
+      ) => store.atualizarFuncao(escopoAtualId, nodeId, funcaoId, patch),
       onRemoverFuncao: (nodeId: string, funcaoId: string) =>
-        store.removerFuncao(regionalAtualId, nodeId, funcaoId),
+        store.removerFuncao(escopoAtualId, nodeId, funcaoId),
       onMoverFuncao: (origemNodeId: string, funcaoId: string, destinoNodeId: string) =>
-        store.moverFuncaoEntreUnidades(regionalAtualId, origemNodeId, funcaoId, destinoNodeId),
+        store.moverFuncaoEntreUnidades(escopoAtualId, origemNodeId, funcaoId, destinoNodeId),
       onIniciarArrastoFuncao: setArrastandoFuncao,
     }),
     [
@@ -206,7 +209,7 @@ export function App() {
       comparacao.statusFuncaoPorChave,
       caixasSoltasIds,
       handleCliqueModoConector,
-      regionalAtualId,
+      escopoAtualId,
       store,
     ],
   );
@@ -231,18 +234,18 @@ export function App() {
 
   function handleRestaurarBase() {
     const confirmado = window.confirm(
-      `Restaurar ${regionalAtualId} (${regionalMeta.nome}) exatamente para a Proposta da Base? As alterações atuais desta regional serão substituídas (você ainda poderá usar Desfazer).`,
+      `Restaurar ${escopoAtualId} (${escopoNome}) exatamente para a Proposta da Base? As alterações atuais serão substituídas (você ainda poderá usar Desfazer).`,
     );
     if (!confirmado) return;
-    store.restaurarBase(regionalAtualId);
-    exibirStatus(`${regionalAtualId} restaurada para a Proposta da Base.`);
+    store.restaurarBase(escopoAtualId);
+    exibirStatus(`${escopoAtualId} restaurada para a Proposta da Base.`);
   }
 
   async function handleExportarPng() {
     if (!areaExportacaoRef.current) return;
     try {
       exibirStatus('Gerando imagem PNG...');
-      await exportarPngRegional(areaExportacaoRef.current, regionalAtualId, regionalMeta.nome);
+      await exportarPngRegional(areaExportacaoRef.current, escopoAtualId, escopoNome);
       exibirStatus('PNG baixado com sucesso.');
     } catch {
       exibirStatus('Não foi possível gerar o PNG neste navegador.');
@@ -255,8 +258,8 @@ export function App() {
       exibirStatus('Gerando arquivo PDF...');
       await exportarPdfRegional(
         areaExportacaoRef.current,
-        regionalAtualId,
-        regionalMeta.nome,
+        escopoAtualId,
+        escopoNome,
         resumoAtual,
       );
       exibirStatus('PDF baixado com sucesso.');
@@ -266,14 +269,14 @@ export function App() {
   }
 
   function handleExportarJson() {
-    exportarJsonRegional(regionalAtualId, regionalMeta.nome, estadoAtual, resumoAtual);
-    exibirStatus(`JSON de ${regionalAtualId} baixado.`);
+    exportarJsonRegional(escopoAtualId, escopoNome, estadoAtual, resumoAtual);
+    exibirStatus(`JSON de ${escopoAtualId} baixado.`);
   }
 
   function handleImportarJson(texto: string) {
-    const res = store.importarEstadoRegional(regionalAtualId, texto);
+    const res = store.importarEstadoRegional(escopoAtualId, texto);
     if (res.ok) {
-      exibirStatus(`Proposta importada para ${regionalAtualId}.`);
+      exibirStatus(`Proposta importada para ${escopoAtualId}.`);
     } else {
       exibirStatus(res.erro || 'Erro ao importar JSON.');
     }
@@ -283,7 +286,7 @@ export function App() {
     if (!sessao) return;
     const delta = resumoAtual.totalCentavos - resumoBase.totalCentavos;
     const confirmado = window.confirm(
-      `Enviar sua proposta da ${regionalAtualId} (${resumoAtual.totalFuncoes} funções · ${formatarBRL(resumoAtual.totalCentavos)}) para a planilha de controle?`,
+      `Enviar sua proposta de ${escopoAtualId} (${resumoAtual.totalFuncoes} funções · ${formatarBRL(resumoAtual.totalCentavos)}) para a planilha de controle?`,
     );
     if (!confirmado) return;
 
@@ -295,8 +298,8 @@ export function App() {
 
     const ok = await enviarPropostaPlanilha({
       tipo: 'proposta_organograma',
-      regional_id: regionalAtualId,
-      regional_nome: regionalMeta.nome,
+      regional_id: escopoAtualId,
+      regional_nome: escopoNome,
       nome: sessao.nome,
       unidade: sessao.unidade,
       municipio_informado: sessao.municipio_informado,
@@ -312,7 +315,7 @@ export function App() {
     setEnviandoProposta(false);
     exibirStatus(
       ok
-        ? `Proposta da ${regionalAtualId} enviada para a planilha de controle.`
+        ? `Proposta de ${escopoAtualId} enviada para a planilha de controle.`
         : 'Não foi possível enviar para a planilha. Use "Exportar JSON" como alternativa.',
     );
   }
@@ -321,14 +324,98 @@ export function App() {
     return <TelaAcesso onAutenticado={handleAutenticado} />;
   }
 
-  const histRegional = store.historico[regionalAtualId];
+  const histAtual = store.historico[escopoAtualId];
+
+  const editorBloco = (
+    <div className={`workspace-grid ${ehAbaSede ? 'sede-editor-bloco' : ''}`}>
+      {!ehMobile && (
+        <MenuPecas
+          menuRef={menuRef}
+          ehSede={ehAbaSede}
+          modoConector={modoConector}
+          onToggleModoConector={() => {
+            setModoConector((v) => !v);
+            setOrigemConectorId(null);
+          }}
+          arrastandoDoCanvas={arrastandoNoCanvas || arrastandoFuncao}
+          noSobreLixeira={noSobreLixeira}
+          onDescartarFuncao={(origemNodeId, funcaoId) => {
+            store.removerFuncao(escopoAtualId, origemNodeId, funcaoId);
+            exibirStatus('Função removida ao devolver para o menu.');
+          }}
+          onFinalizarArrastoFuncao={() => setArrastandoFuncao(false)}
+        />
+      )}
+
+      <div ref={areaExportacaoRef} className="export-workspace">
+        <OrganogramaAcoesContext.Provider value={contextoAcoes}>
+          <ReactFlowProvider>
+            <CanvasRegional
+              regionalId={escopoAtualId}
+              estado={estadoAtual}
+              somenteLeitura={ehMobile}
+              modoComparacao={modoComparacao}
+              comparacao={comparacao}
+              podeDesfazer={histAtual.passado.length > 0}
+              podeRefazer={histAtual.futuro.length > 0}
+              menuRef={menuRef}
+              enviandoProposta={enviandoProposta}
+              mensagemStatus={mensagemStatus}
+              onDesfazer={() => store.desfazer(escopoAtualId)}
+              onRefazer={() => store.refazer(escopoAtualId)}
+              onReorganizar={() => store.reorganizarLayout(escopoAtualId)}
+              onToggleComparacao={() => setModoComparacao((v) => !v)}
+              onRestaurarBase={handleRestaurarBase}
+              onExportarPng={handleExportarPng}
+              onExportarPdf={handleExportarPdf}
+              onExportarJson={handleExportarJson}
+              onImportarJson={handleImportarJson}
+              onEnviarProposta={handleEnviarProposta}
+              onRegistrarSnapshot={(snap) => store.registrarSnapshotManual(escopoAtualId, snap)}
+              onAtualizarNodesSemHistorico={(updater) =>
+                store.atualizarNodesSemHistorico(escopoAtualId, updater)
+              }
+              onAdicionarUnidade={(tipo, position) =>
+                store.adicionarUnidade(escopoAtualId, tipo, position)
+              }
+              onConectar={(source, target) => store.conectarUnidades(escopoAtualId, source, target)}
+              onApagarUnidades={(ids) => {
+                store.apagarUnidades(escopoAtualId, ids);
+                exibirStatus(
+                  ids.length === 1
+                    ? 'Caixa removida do organograma.'
+                    : `${ids.length} caixas removidas do organograma.`,
+                );
+              }}
+              onApagarArestas={(ids) => store.apagarArestas(escopoAtualId, ids)}
+              onArrastandoNoChange={(arrastando, sobre) => {
+                setArrastandoNoCanvas(arrastando);
+                setNoSobreLixeira(sobre);
+              }}
+            />
+          </ReactFlowProvider>
+        </OrganogramaAcoesContext.Provider>
+
+        <PainelValores
+          regionalId={escopoAtualId}
+          regionalNome={escopoNome}
+          resumoAtual={resumoAtual}
+          resumoBase={resumoBase}
+          impactoNacional={impactoNacional}
+          alertas={alertas}
+          modoComparacao={modoComparacao}
+          comparacao={comparacao}
+        />
+      </div>
+    </div>
+  );
 
   return (
     <div className="app-shell">
       <Cabecalho
         sessao={sessao}
         abaAtiva={abaAtiva}
-        alteradasPorRegional={alteradasPorRegional}
+        alteradasPorRegional={alteradasPorEscopo}
         onSelecionarAba={handleSelecionarAba}
         onAbrirAjuda={() => setAjudaAberta(true)}
         onSair={handleSair}
@@ -347,89 +434,28 @@ export function App() {
           crpafEscolhida={sessao.crpaf_escolhida}
           onAbrirRegional={(id) => handleSelecionarAba(id)}
         />
-      ) : (
-        <div className="workspace-grid">
-          {!ehMobile && (
-            <MenuPecas
-              menuRef={menuRef}
-              modoConector={modoConector}
-              onToggleModoConector={() => {
-                setModoConector((v) => !v);
-                setOrigemConectorId(null);
-              }}
-              arrastandoDoCanvas={arrastandoNoCanvas || arrastandoFuncao}
-              noSobreLixeira={noSobreLixeira}
-              onDescartarFuncao={(origemNodeId, funcaoId) => {
-                store.removerFuncao(regionalAtualId, origemNodeId, funcaoId);
-                exibirStatus('Função removida ao devolver para o menu.');
-              }}
-              onFinalizarArrastoFuncao={() => setArrastandoFuncao(false)}
-            />
-          )}
-
-          <div ref={areaExportacaoRef} className="export-workspace">
-            <OrganogramaAcoesContext.Provider value={contextoAcoes}>
-              <ReactFlowProvider>
-                <CanvasRegional
-                  regionalId={regionalAtualId}
-                  estado={estadoAtual}
-                  somenteLeitura={ehMobile}
-                  modoComparacao={modoComparacao}
-                  comparacao={comparacao}
-                  podeDesfazer={histRegional.passado.length > 0}
-                  podeRefazer={histRegional.futuro.length > 0}
-                  menuRef={menuRef}
-                  enviandoProposta={enviandoProposta}
-                  mensagemStatus={mensagemStatus}
-                  onDesfazer={() => store.desfazer(regionalAtualId)}
-                  onRefazer={() => store.refazer(regionalAtualId)}
-                  onReorganizar={() => store.reorganizarLayout(regionalAtualId)}
-                  onToggleComparacao={() => setModoComparacao((v) => !v)}
-                  onRestaurarBase={handleRestaurarBase}
-                  onExportarPng={handleExportarPng}
-                  onExportarPdf={handleExportarPdf}
-                  onExportarJson={handleExportarJson}
-                  onImportarJson={handleImportarJson}
-                  onEnviarProposta={handleEnviarProposta}
-                  onRegistrarSnapshot={(snap) => store.registrarSnapshotManual(regionalAtualId, snap)}
-                  onAtualizarNodesSemHistorico={(updater) =>
-                    store.atualizarNodesSemHistorico(regionalAtualId, updater)
-                  }
-                  onAdicionarUnidade={(tipo, position) =>
-                    store.adicionarUnidade(regionalAtualId, tipo, position)
-                  }
-                  onConectar={(source, target) =>
-                    store.conectarUnidades(regionalAtualId, source, target)
-                  }
-                  onApagarUnidades={(ids) => {
-                    store.apagarUnidades(regionalAtualId, ids);
-                    exibirStatus(
-                      ids.length === 1
-                        ? 'Caixa removida do organograma.'
-                        : `${ids.length} caixas removidas do organograma.`,
-                    );
-                  }}
-                  onApagarArestas={(ids) => store.apagarArestas(regionalAtualId, ids)}
-                  onArrastandoNoChange={(arrastando, sobre) => {
-                    setArrastandoNoCanvas(arrastando);
-                    setNoSobreLixeira(sobre);
-                  }}
-                />
-              </ReactFlowProvider>
-            </OrganogramaAcoesContext.Provider>
-
-            <PainelValores
-              regionalId={regionalAtualId}
-              regionalNome={regionalMeta.nome}
-              resumoAtual={resumoAtual}
-              resumoBase={resumoBase}
-              impactoNacional={impactoNacional}
-              alertas={alertas}
-              modoComparacao={modoComparacao}
-              comparacao={comparacao}
-            />
+      ) : ehAbaSede ? (
+        <div className="sede-page-scroll">
+          <PainelSedeFixo
+            estadoGgpaf={store.estadoSedeGgpafFixo}
+            impactoNacional={impactoNacional}
+          />
+          <div className="sede-editor-cabecalho">
+            <div>
+              <span className="selo-editavel">Editável · Proposta da Base para a Sede</span>
+              <h2>Organograma proposto pela Base para a Sede</h2>
+              <p>
+                Ponto de partida: {REFERENCIA_SEDE_BASE.funcoes} funções (
+                {formatarBRL(REFERENCIA_SEDE_BASE.centavos)}). Arraste, altere FCEs, inclua ou
+                retire peças abaixo — os valores e a proporção Sede × UDs acima são recalculados na
+                hora.
+              </p>
+            </div>
           </div>
+          {editorBloco}
         </div>
+      ) : (
+        editorBloco
       )}
 
       <footer className="app-footer">

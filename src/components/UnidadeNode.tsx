@@ -13,7 +13,7 @@ import type { NivelFce, UnidadeNode } from '../types/organograma';
 export const MIME_PECA_ORGANOGRAMA = 'application/x-organograma-paf';
 
 export type PayloadArrasto =
-  | { kind: 'unidade'; tipo: 'CAIXA' | 'PVPAF' | 'CVPAF' }
+  | { kind: 'unidade'; tipo: 'CAIXA' | 'PVPAF' | 'CVPAF' | 'SEDE' }
   | { kind: 'funcao'; cargo: string; fce: NivelFce | null }
   | { kind: 'fce'; fce: NivelFce }
   | { kind: 'funcao-existente'; origemNodeId: string; funcaoId: string; cargo: string };
@@ -31,12 +31,13 @@ export function UnidadeNodeComponent({ id, data, selected }: NodeProps<UnidadeNo
   const statusDiff = acoes.modoComparacao ? acoes.statusPorNodeId[id] : undefined;
   const ehSolta = !data.removidaNaComparacao && acoes.caixasSoltasIds.has(id);
   const ehPdeNaoDesignado = data.tipo === 'PVPAF' && data.pde_designado === false;
+  const ehSedeAmbar = data.tipo === 'SEDE' && data.pde_designado === false;
   const ehOrigemConector = acoes.modoConector && acoes.origemConectorId === id;
 
   const classesCaixa = [
     'unidade-node',
     `tipo-${data.tipo.toLowerCase()}`,
-    ehPdeNaoDesignado ? 'pde-nao-designado' : '',
+    ehPdeNaoDesignado || ehSedeAmbar ? 'pde-nao-designado' : '',
     selected ? 'selecionada' : '',
     statusDiff ? `diff-${statusDiff}` : '',
     data.removidaNaComparacao ? 'removida-fantasma' : '',

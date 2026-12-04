@@ -10,12 +10,18 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react';
-import { formatarBRL, NIVEIS_FCE_ORDENADOS, valorFceCentavos } from '../data/fce';
+import {
+  formatarBRL,
+  NIVEIS_FCE_ORDENADOS,
+  NIVEIS_FCE_SEDE_ORDENADOS,
+  valorFceCentavos,
+} from '../data/fce';
 import { MIME_PECA_ORGANOGRAMA, type PayloadArrasto } from './UnidadeNode';
 import type { NivelFce } from '../types/organograma';
 
 interface MenuPecasProps {
   menuRef: RefObject<HTMLElement | null>;
+  ehSede?: boolean;
   modoConector: boolean;
   onToggleModoConector: () => void;
   arrastandoDoCanvas: boolean;
@@ -26,6 +32,7 @@ interface MenuPecasProps {
 
 export function MenuPecas({
   menuRef,
+  ehSede = false,
   modoConector,
   onToggleModoConector,
   arrastandoDoCanvas,
@@ -36,6 +43,7 @@ export function MenuPecas({
   const [cargoLivre, setCargoLivre] = useState('Assessor técnico');
   const [fceCargoLivre, setFceCargoLivre] = useState<NivelFce | ''>(4);
   const [funcaoSobreLixeira, setFuncaoSobreLixeira] = useState(false);
+  const niveisFce = ehSede ? NIVEIS_FCE_SEDE_ORDENADOS : NIVEIS_FCE_ORDENADOS;
 
   function iniciarDrag(e: DragEvent, payload: PayloadArrasto) {
     e.dataTransfer.setData(MIME_PECA_ORGANOGRAMA, JSON.stringify(payload));
@@ -90,39 +98,68 @@ export function MenuPecas({
         <h3>Unidades</h3>
         <p className="menu-dica">Arraste para o quadro central</p>
         <div className="menu-lista">
-          <div
-            className="peca-item peca-unidade"
-            draggable
-            onDragStart={(e) => iniciarDrag(e, { kind: 'unidade', tipo: 'CVPAF' })}
-          >
-            <Landmark size={15} />
-            <div>
-              <strong>CVPAF</strong>
-              <span>Coordenação Estadual</span>
-            </div>
-          </div>
-          <div
-            className="peca-item peca-unidade"
-            draggable
-            onDragStart={(e) => iniciarDrag(e, { kind: 'unidade', tipo: 'PVPAF' })}
-          >
-            <Building2 size={15} />
-            <div>
-              <strong>PVPAF</strong>
-              <span>Posto de Vigilância</span>
-            </div>
-          </div>
-          <div
-            className="peca-item peca-unidade"
-            draggable
-            onDragStart={(e) => iniciarDrag(e, { kind: 'unidade', tipo: 'CAIXA' })}
-          >
-            <Box size={15} />
-            <div>
-              <strong>Caixa livre</strong>
-              <span>Nova unidade personalizada</span>
-            </div>
-          </div>
+          {ehSede ? (
+            <>
+              <div
+                className="peca-item peca-unidade"
+                draggable
+                onDragStart={(e) => iniciarDrag(e, { kind: 'unidade', tipo: 'SEDE' })}
+              >
+                <Landmark size={15} />
+                <div>
+                  <strong>Coordenação / Posto</strong>
+                  <span>Unidade da Sede</span>
+                </div>
+              </div>
+              <div
+                className="peca-item peca-unidade"
+                draggable
+                onDragStart={(e) => iniciarDrag(e, { kind: 'unidade', tipo: 'CAIXA' })}
+              >
+                <Box size={15} />
+                <div>
+                  <strong>Caixa livre</strong>
+                  <span>Nova unidade personalizada</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div
+                className="peca-item peca-unidade"
+                draggable
+                onDragStart={(e) => iniciarDrag(e, { kind: 'unidade', tipo: 'CVPAF' })}
+              >
+                <Landmark size={15} />
+                <div>
+                  <strong>CVPAF</strong>
+                  <span>Coordenação Estadual</span>
+                </div>
+              </div>
+              <div
+                className="peca-item peca-unidade"
+                draggable
+                onDragStart={(e) => iniciarDrag(e, { kind: 'unidade', tipo: 'PVPAF' })}
+              >
+                <Building2 size={15} />
+                <div>
+                  <strong>PVPAF</strong>
+                  <span>Posto de Vigilância</span>
+                </div>
+              </div>
+              <div
+                className="peca-item peca-unidade"
+                draggable
+                onDragStart={(e) => iniciarDrag(e, { kind: 'unidade', tipo: 'CAIXA' })}
+              >
+                <Box size={15} />
+                <div>
+                  <strong>Caixa livre</strong>
+                  <span>Nova unidade personalizada</span>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -130,43 +167,98 @@ export function MenuPecas({
         <h3>Funções</h3>
         <p className="menu-dica">Solte sobre uma caixa</p>
         <div className="menu-lista">
-          <div
-            className="peca-item peca-funcao"
-            draggable
-            onDragStart={(e) =>
-              iniciarDrag(e, { kind: 'funcao', cargo: 'Chefe de posto', fce: 7 })
-            }
-          >
-            <UserCheck size={15} />
-            <div>
-              <strong>Chefe de posto</strong>
-              <span>FCE 07 · {formatarBRL(valorFceCentavos(7))}</span>
-            </div>
-          </div>
+          {ehSede ? (
+            <>
+              <div
+                className="peca-item peca-funcao"
+                draggable
+                onDragStart={(e) => iniciarDrag(e, { kind: 'funcao', cargo: 'Gerente', fce: 13 })}
+              >
+                <UserCog size={15} />
+                <div>
+                  <strong>Gerente</strong>
+                  <span>FCE 13 · {formatarBRL(valorFceCentavos(13))}</span>
+                </div>
+              </div>
+              <div
+                className="peca-item peca-funcao"
+                draggable
+                onDragStart={(e) =>
+                  iniciarDrag(e, { kind: 'funcao', cargo: 'Coordenador', fce: 11 })
+                }
+              >
+                <UserCog size={15} />
+                <div>
+                  <strong>Coordenador</strong>
+                  <span>FCE 11 · {formatarBRL(valorFceCentavos(11))}</span>
+                </div>
+              </div>
+              <div
+                className="peca-item peca-funcao"
+                draggable
+                onDragStart={(e) =>
+                  iniciarDrag(e, { kind: 'funcao', cargo: 'Chefe de posto', fce: 8 })
+                }
+              >
+                <UserCheck size={15} />
+                <div>
+                  <strong>Chefe / Assessor</strong>
+                  <span>FCE 08 · {formatarBRL(valorFceCentavos(8))}</span>
+                </div>
+              </div>
+              <div
+                className="peca-item peca-funcao"
+                draggable
+                onDragStart={(e) => iniciarDrag(e, { kind: 'funcao', cargo: 'Assistente', fce: 4 })}
+              >
+                <Users size={15} />
+                <div>
+                  <strong>Assistente</strong>
+                  <span>FCE 04 · {formatarBRL(valorFceCentavos(4))}</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div
+                className="peca-item peca-funcao"
+                draggable
+                onDragStart={(e) =>
+                  iniciarDrag(e, { kind: 'funcao', cargo: 'Chefe de posto', fce: 7 })
+                }
+              >
+                <UserCheck size={15} />
+                <div>
+                  <strong>Chefe de posto</strong>
+                  <span>FCE 07 · {formatarBRL(valorFceCentavos(7))}</span>
+                </div>
+              </div>
 
-          <div
-            className="peca-item peca-funcao"
-            draggable
-            onDragStart={(e) => iniciarDrag(e, { kind: 'funcao', cargo: 'Assistente', fce: 3 })}
-          >
-            <Users size={15} />
-            <div>
-              <strong>Assistente</strong>
-              <span>FCE 03 · {formatarBRL(valorFceCentavos(3))}</span>
-            </div>
-          </div>
+              <div
+                className="peca-item peca-funcao"
+                draggable
+                onDragStart={(e) => iniciarDrag(e, { kind: 'funcao', cargo: 'Assistente', fce: 3 })}
+              >
+                <Users size={15} />
+                <div>
+                  <strong>Assistente</strong>
+                  <span>FCE 03 · {formatarBRL(valorFceCentavos(3))}</span>
+                </div>
+              </div>
 
-          <div
-            className="peca-item peca-funcao"
-            draggable
-            onDragStart={(e) => iniciarDrag(e, { kind: 'funcao', cargo: 'Coordenador', fce: 9 })}
-          >
-            <UserCog size={15} />
-            <div>
-              <strong>Coordenador</strong>
-              <span>FCE 09 · {formatarBRL(valorFceCentavos(9))}</span>
-            </div>
-          </div>
+              <div
+                className="peca-item peca-funcao"
+                draggable
+                onDragStart={(e) => iniciarDrag(e, { kind: 'funcao', cargo: 'Coordenador', fce: 9 })}
+              >
+                <UserCog size={15} />
+                <div>
+                  <strong>Coordenador</strong>
+                  <span>FCE 09 · {formatarBRL(valorFceCentavos(9))}</span>
+                </div>
+              </div>
+            </>
+          )}
 
           <div className="cargo-livre-box">
             <label htmlFor="cargoLivreInput">Cargo livre</label>
@@ -185,7 +277,7 @@ export function MenuPecas({
                   setFceCargoLivre(e.target.value === '' ? '' : (Number(e.target.value) as NivelFce))
                 }
               >
-                {NIVEIS_FCE_ORDENADOS.map((n) => (
+                {niveisFce.map((n) => (
                   <option key={n} value={n}>
                     FCE {String(n).padStart(2, '0')}
                   </option>
@@ -216,7 +308,7 @@ export function MenuPecas({
         <h3>Fichas FCE</h3>
         <p className="menu-dica">Sobre função troca o nível; sobre caixa cria Assistente</p>
         <div className="fce-grid">
-          {NIVEIS_FCE_ORDENADOS.map((nivel) => (
+          {niveisFce.map((nivel) => (
             <div
               key={nivel}
               className="ficha-fce"

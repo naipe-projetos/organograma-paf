@@ -1,11 +1,11 @@
 import { HelpCircle, LogOut } from 'lucide-react';
-import { NOTAS_REGIONAIS, ORDEM_REGIONAIS } from '../data/justificativas';
-import type { AbaAtiva, RegionalId, SessaoUsuario } from '../types/organograma';
+import { NOTAS_REGIONAIS, ORDEM_ESCOPOS } from '../data/justificativas';
+import type { AbaAtiva, EscopoId, SessaoUsuario } from '../types/organograma';
 
 interface CabecalhoProps {
   sessao: SessaoUsuario;
   abaAtiva: AbaAtiva;
-  alteradasPorRegional: Record<RegionalId, boolean>;
+  alteradasPorRegional: Record<EscopoId, boolean>;
   onSelecionarAba: (aba: AbaAtiva) => void;
   onAbrirAjuda: () => void;
   onSair: () => void;
@@ -54,9 +54,9 @@ export function Cabecalho({
         </div>
       </div>
 
-      <nav className="tabs-bar" aria-label="Seletor de regional">
+      <nav className="tabs-bar" aria-label="Seletor de unidade">
         <div className="tabs-list" role="tablist">
-          {ORDEM_REGIONAIS.map((id) => {
+          {ORDEM_ESCOPOS.map((id) => {
             const ativa = abaAtiva === id;
             const escolhidaNaEntrada = sessao.crpaf_escolhida === id;
             const modificada = alteradasPorRegional[id];
@@ -66,13 +66,13 @@ export function Cabecalho({
                 type="button"
                 role="tab"
                 aria-selected={ativa}
-                className={`tab-btn ${ativa ? 'ativa' : ''} ${escolhidaNaEntrada ? 'sua-regional' : ''}`}
+                className={`tab-btn ${id === 'SEDE' ? 'tab-sede' : ''} ${ativa ? 'ativa' : ''} ${escolhidaNaEntrada ? 'sua-regional' : ''}`}
                 onClick={() => onSelecionarAba(id)}
               >
                 <span>{NOTAS_REGIONAIS[id].siglaCurta}</span>
                 {escolhidaNaEntrada && <span className="tab-tag-sua">sua</span>}
                 {modificada && (
-                  <span className="tab-ponto-mod" title="Regional com alterações salvas" />
+                  <span className="tab-ponto-mod" title="Com alterações salvas" />
                 )}
               </button>
             );
