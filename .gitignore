@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+prompt_antigravity_organograma.md
+Projeto Organograma Base Paf
