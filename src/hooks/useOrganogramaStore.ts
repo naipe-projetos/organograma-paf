@@ -5,7 +5,6 @@ import { SEDE_PROPOSTA_BASE, SEDE_PROPOSTA_GGPAF } from '../data/sede';
 import { validarPropostaBase, validarPropostaSede } from '../domain/calculos';
 import {
   aplicarLayoutDagre,
-  construirEstadoSede,
   construirTodosEstadosComSede,
   criarEdgePadrao,
 } from '../domain/layout';
@@ -21,7 +20,7 @@ import type {
   UnidadeNode,
 } from '../types/organograma';
 
-const STORAGE_ESTADOS_KEY = 'organograma_paf_estados_v1';
+const STORAGE_ESTADOS_KEY = 'organograma_paf_estados_v2';
 const LIMITE_HISTORICO = 60;
 
 export const PROPOSTA_BASE = propostaBaseRaw as PropostaBaseJson;
@@ -80,15 +79,6 @@ function carregarEstadosIniciais(estadosBase: MapaEstadosEscopos): MapaEstadosEs
     const parsed = JSON.parse(salvo) as Partial<Record<EscopoId, unknown>>;
     for (const id of ORDEM_ESCOPOS) {
       if (estadoValido(parsed[id])) {
-        // Atualiza automaticamente a SEDE se o estado salvo ainda for o layout antigo (sem NAIPE em staff)
-        if (id === 'SEDE') {
-          const salvoSede = parsed[id];
-          const naipeAntiga = salvoSede.nodes.find((n) => n.id === 'SEDE-NAIPE');
-          if (naipeAntiga && !naipeAntiga.data.obs) {
-            resultado[id] = clonarEstado(estadosBase[id]);
-            continue;
-          }
-        }
         resultado[id] = parsed[id];
       }
     }
@@ -108,7 +98,6 @@ function criarHistoricoVazio(): MapaHistorico {
 
 export function useOrganogramaStore() {
   const estadosBase = useMemo(() => construirTodosEstadosComSede(PROPOSTA_BASE), []);
-  const estadoSedeGgpafFixo = useMemo(() => construirEstadoSede(SEDE_PROPOSTA_GGPAF), []);
   const errosValidacaoBase = useMemo(
     () => [
       ...validarPropostaBase(PROPOSTA_BASE),
@@ -547,7 +536,6 @@ export function useOrganogramaStore() {
   return {
     estados,
     estadosBase,
-    estadoSedeGgpafFixo,
     errosValidacaoBase,
     historico,
     desfazer,

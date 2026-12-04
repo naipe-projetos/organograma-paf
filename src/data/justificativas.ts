@@ -12,45 +12,45 @@ export const NOTAS_REGIONAIS: Record<EscopoId, NotaRegional> = {
     siglaCurta: 'Sede',
     nome: 'Sede (GGPAF)',
     porQue:
-      'Cada gerência e coordenação da Sede já tem unidades abaixo que a apoiam diretamente. Por isso há 2 assessores, e não 10 como na proposta da GGPAF, deixando a Sede enxuta (28 funções, R$ 99.124,42) para reforçar quem opera os pontos de entrada.',
+      'Cada gerência e coordenação da Sede já tem unidades abaixo que a apoiam diretamente — Integração. Por isso há 2 assessores, e não 10 como na proposta da GGPAF. CMPAF, COPIS e NAIPE são coordenações transversais: atendem as duas gerências e as UDs e por isso ficam ligadas diretamente à GGPAF.',
     possibilidade:
-      'Na proposta da GGPAF, a Sede ficaria com 41 funções (R$ 137.345,71), ou 66,1% dos 62 servidores da Sede com função, contra 16,3% nas UDs.',
+      'NAIPE: Núcleo de Articulação, Inovação, Projetos e Estratégia (coordenação nova). Na proposta da GGPAF, a Sede ficaria com 41 funções (R$ 137.345,71).',
   },
   'CRPAF-CO': {
     siglaCurta: 'CO',
     nome: 'Centro-Oeste',
     porQue:
-      'MS ganha assistente FCE 03: 2 postos e 5 passagens de fronteira, sem PdE designado. DF opera o aeroporto de Brasília (designado) sem posto: assistente FCE 03. Corumbá e Porto Murtinho não são PdE designados: FCE 05. O PVPAF-Palmas saiu da proposta: TO não tem PdE designado, fronteira nem recinto alfandegado.',
+      'DF opera o aeroporto de Brasília (designado) sem posto: assistente FCE 03. Corumbá e Porto Murtinho não são PdE designados: FCE 05. MS e MT não têm PdE designado: coordenação sem assistente. O PVPAF-Palmas saiu da proposta: TO não tem PdE designado, fronteira nem recinto alfandegado.',
     possibilidade:
-      'CVPAF-MT está sem assistente. Com FCE 03 (R$ 1.294,43), a CRPAF-CO passaria para R$ 25.324,48 e a Proposta da Base para R$ 313.975,22.',
+      'CVPAF-MS e CVPAF-MT estão sem assistente. Com FCE 03 (R$ 1.294,43 cada): +R$ 2.588,86. A CRPAF-CO passaria de R$ 22.735,62 para R$ 25.324,48 e a Proposta da Base de R$ 315.564,72 para R$ 318.153,58.',
   },
   'CRPAF-N': {
     siglaCurta: 'N',
     nome: 'Norte',
     porQue:
-      'AM opera o porto e o aeroporto de Manaus (designados) sem posto: assistente FCE 03. PA tem posto em Vila do Conde (designado, FCE 07) e o aeroporto de Belém sem posto: assistente FCE 03. Tabatinga, Epitaciolândia e Pacaraima são fronteiras não designadas: FCE 05.',
+      'AM opera o porto e o aeroporto de Manaus (designados) sem posto: assistente FCE 03. PA tem posto em Vila do Conde (designado, FCE 07) e o aeroporto de Belém sem posto: assistente FCE 03. Tabatinga, Epitaciolândia e Pacaraima são fronteiras não designadas: FCE 05. AP e RO não têm PdE designado: coordenação sem assistente.',
     possibilidade:
-      'CVPAF-AC, CVPAF-RO e CVPAF-RR estão sem assistente. Com FCE 03 em cada (+R$ 3.883,29), a CRPAF-N passaria para R$ 39.918,01.',
+      'CVPAF-AC, CVPAF-AP, CVPAF-RO e CVPAF-RR estão sem assistente. Com FCE 03 (R$ 1.294,43 cada): +R$ 5.177,72. A CRPAF-N passaria de R$ 39.533,19 para R$ 44.710,91 e a Proposta da Base de R$ 315.564,72 para R$ 320.742,44.',
   },
   'CRPAF-NE': {
     siglaCurta: 'NE',
     nome: 'Nordeste',
     porQue:
-      'CE e PE (3 PdE designados cada) e BA (2) ganham posto na capital (FCE 07) e assistente FCE 03 na coordenação. MA e RN operam PdE designados sem posto: assistente FCE 04. PB atende 1 porto e 2 aeroportos regionais, sem PdE designado: assistente FCE 03. AL e SE não têm PdE designado.',
+      'CE e PE (3 PdE designados cada) e BA (2) ganham posto na capital, FCE 07, e assistente FCE 03 na coordenação. MA e RN operam PdE designados sem posto: assistente FCE 03. PB, AL, PI e SE não têm PdE designado: coordenação sem assistente.',
     possibilidade:
-      'CVPAF-AL e CVPAF-SE estão sem assistente. Com FCE 03 em cada (+R$ 2.588,86), a CRPAF-NE passaria para R$ 55.889,05.',
+      'CVPAF-PB, CVPAF-AL, CVPAF-PI e CVPAF-SE estão sem assistente. Com FCE 03 (R$ 1.294,43 cada): +R$ 5.177,72. A CRPAF-NE passaria de R$ 54.985,63 para R$ 60.163,35 e a Proposta da Base de R$ 315.564,72 para R$ 320.742,44.',
   },
   'CRPAF-S': {
     siglaCurta: 'S',
     nome: 'Sul',
     porQue:
-      'Os 8 PdE designados da regional têm posto (FCE 07). Foz do Iguaçu, única fronteira designada do país, tem assistente de posto FCE 03. Uruguaiana não é PdE designado: FCE 05. Cada coordenação apoia 3 postos: assistente FCE 04.',
+      'Os 8 PdE designados da regional têm posto (FCE 07). Foz do Iguaçu, única fronteira designada do país, tem assistente de posto FCE 03. Uruguaiana não é PdE designado: FCE 05. Cada coordenação apoia 3 postos: assistente FCE 03.',
   },
   'CRPAF-SE': {
     siglaCurta: 'SE',
     nome: 'Sudeste',
     porQue:
-      'Os 5 PdE designados de SP e RJ, os de maior movimento do país, têm posto FCE 07 com assistente FCE 03. Campos dos Goytacazes não é PdE designado: FCE 05. ES (Vitória) e MG (Confins) operam 1 PdE designado sem posto: assistente FCE 04.',
+      'Os 5 PdE designados de SP e RJ, os de maior movimento do país, têm posto FCE 07 com assistente FCE 03. Campos dos Goytacazes não é PdE designado, mas fica com FCE 07 por exceção. SP e RJ apoiam 3 postos, e ES (Vitória) e MG (Confins) operam 1 PdE designado sem posto: assistente FCE 03.',
   },
 };
 

@@ -1501,31 +1501,96 @@ body,
   align-items: stretch;
 }
 
-.sede-fixa-canvas-wrap {
-  position: relative;
-  height: 410px;
+.sede-figura-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
   border: 1.5px solid #d6d3d1;
   border-radius: 10px;
   overflow: hidden;
-  background: #fafaf9;
-  transition: height 0.2s;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
 }
 
-.sede-fixa-canvas-wrap.expandido {
-  height: 620px;
+.sede-figura-btn {
+  flex: 1;
+  border: none;
+  background: #ffffff;
+  padding: 6px;
+  cursor: zoom-in;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.sede-fixa-legenda {
-  position: absolute;
-  bottom: 8px;
-  right: 10px;
-  z-index: 5;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  padding: 4px 9px;
-  font-size: 11px;
+.sede-figura-img {
+  width: 100%;
+  height: auto;
+  max-height: 450px;
+  object-fit: contain;
+  display: block;
+}
+
+.sede-figura-legenda {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 12px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  font-size: 11.2px;
   color: var(--cor-texto-sec);
+}
+
+.sede-figura-dica {
+  font-weight: 600;
+  color: var(--cor-primaria);
+}
+
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(15, 23, 42, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.lightbox-conteudo {
+  position: relative;
+  max-width: 96vw;
+  max-height: 94vh;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.lightbox-fechar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 999px;
+  background: var(--cor-primaria);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.lightbox-img {
+  display: block;
+  max-width: 92vw;
+  max-height: 88vh;
+  width: auto;
+  height: auto;
 }
 
 .sede-quadro-indicadores {

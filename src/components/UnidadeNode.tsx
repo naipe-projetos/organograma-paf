@@ -138,6 +138,7 @@ export function UnidadeNodeComponent({ id, data, selected }: NodeProps<UnidadeNo
     >
       <Handle type="target" position={Position.Top} className="unidade-handle" />
       <Handle id="left" type="target" position={Position.Left} className="unidade-handle unidade-handle-lateral" />
+      <Handle id="right" type="target" position={Position.Right} className="unidade-handle unidade-handle-lateral" />
 
       <div className="unidade-header">
         <div className="unidade-titulo-wrap">

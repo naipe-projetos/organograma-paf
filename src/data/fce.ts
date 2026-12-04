@@ -66,12 +66,12 @@ export const REFERENCIA_SEDE_BASE = {
 
 export const REFERENCIA_UDS_BASE = {
   funcoes: 82,
-  centavos: 21355637, // R$ 213.556,37
+  centavos: 21644030, // R$ 216.440,30
 };
 
 export const REFERENCIA_TOTAL_BASE = {
   funcoes: 110,
-  centavos: 31268079, // R$ 312.680,79
+  centavos: 31556472, // R$ 315.564,72
 };
 
 export const REFERENCIA_GGPAF = {

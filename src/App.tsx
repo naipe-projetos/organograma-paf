@@ -436,10 +436,7 @@ export function App() {
         />
       ) : ehAbaSede ? (
         <div className="sede-page-scroll">
-          <PainelSedeFixo
-            estadoGgpaf={store.estadoSedeGgpafFixo}
-            impactoNacional={impactoNacional}
-          />
+          <PainelSedeFixo impactoNacional={impactoNacional} />
           <div className="sede-editor-cabecalho">
             <div>
               <span className="selo-editavel">Editável · Proposta da Base para a Sede</span>

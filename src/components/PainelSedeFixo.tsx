@@ -1,52 +1,24 @@
 import { useMemo, useState } from 'react';
-import { Background, Controls, ReactFlow, ReactFlowProvider, type NodeTypes } from '@xyflow/react';
-import { Lock, Maximize2, Minimize2 } from 'lucide-react';
+import { Lock, ZoomIn, X } from 'lucide-react';
 import {
   formatarBRL,
   REFERENCIA_GGPAF,
   REFERENCIA_SEDE_BASE,
   SERVIDORES_PAF,
 } from '../data/fce';
-import { OrganogramaAcoesContext, type OrganogramaAcoesContextValue } from '../context/OrganogramaAcoesContext';
-import { UnidadeNodeMemo } from './UnidadeNode';
 import type { ResumoNacional } from '../domain/calculos';
-import type { EstadoRegional } from '../types/organograma';
-
-const NODE_TYPES_FIXO: NodeTypes = {
-  unidade: UnidadeNodeMemo,
-};
-
-const ACOES_SOMENTE_LEITURA: OrganogramaAcoesContextValue = {
-  somenteLeitura: true,
-  modoComparacao: false,
-  modoConector: false,
-  origemConectorId: null,
-  statusPorNodeId: {},
-  statusFuncaoPorChave: {},
-  caixasSoltasIds: new Set(),
-  onCliqueModoConector: () => {},
-  onRenomearUnidade: () => {},
-  onAtualizarMetadados: () => {},
-  onDuplicarUnidade: () => {},
-  onApagarUnidade: () => {},
-  onAdicionarFuncao: () => {},
-  onAtualizarFuncao: () => {},
-  onRemoverFuncao: () => {},
-  onMoverFuncao: () => {},
-  onIniciarArrastoFuncao: () => {},
-};
 
 function fmtPct(valor: number): string {
   return `${valor.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 }
 
 interface PainelSedeFixoProps {
-  estadoGgpaf: EstadoRegional;
   impactoNacional: ResumoNacional;
 }
 
-export function PainelSedeFixo({ estadoGgpaf, impactoNacional }: PainelSedeFixoProps) {
-  const [expandido, setExpandido] = useState(false);
+export function PainelSedeFixo({ impactoNacional }: PainelSedeFixoProps) {
+  const [zoomAberto, setZoomAberto] = useState(false);
+  const imgUrl = `${import.meta.env.BASE_URL}organograma-sede-ggpaf.png`;
 
   const indicadores = useMemo(() => {
     const pctServidoresSede = (SERVIDORES_PAF.sede / SERVIDORES_PAF.total) * 100;
@@ -84,56 +56,50 @@ export function PainelSedeFixo({ estadoGgpaf, impactoNacional }: PainelSedeFixoP
           </span>
           <h2>Organograma proposto pela Sede (GGPAF) e proporção frente às UDs</h2>
           <p>
-            Proposta elaborada pela Sede, exibida de forma fixa para comparação direta. Mais abaixo,
-            você pode editar a <strong>Proposta da Base para a Sede</strong>.
+            Figura fixa da proposta elaborada pela Sede para comparação direta. Mais abaixo, você
+            pode modificar livremente a <strong>Proposta da Base para a Sede</strong>.
           </p>
         </div>
 
         <button
           type="button"
           className="tool-btn"
-          onClick={() => setExpandido((v) => !v)}
-          title={expandido ? 'Reduzir altura do quadro fixo' : 'Ampliar altura do quadro fixo'}
+          onClick={() => setZoomAberto(true)}
+          title="Abrir figura do organograma proposto pela GGPAF em tela cheia"
         >
-          {expandido ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-          <span>{expandido ? 'Compactar quadro fixo' : 'Ampliar quadro fixo'}</span>
+          <ZoomIn size={14} />
+          <span>Ampliar figura</span>
         </button>
       </div>
 
       <div className="sede-fixa-grid">
-        <div className={`sede-fixa-canvas-wrap ${expandido ? 'expandido' : ''}`}>
-          <OrganogramaAcoesContext.Provider value={ACOES_SOMENTE_LEITURA}>
-            <ReactFlowProvider>
-              <ReactFlow
-                nodes={estadoGgpaf.nodes}
-                edges={estadoGgpaf.edges}
-                nodeTypes={NODE_TYPES_FIXO}
-                nodesDraggable={false}
-                nodesConnectable={false}
-                elementsSelectable={false}
-                fitView
-                fitViewOptions={{ padding: 0.12 }}
-                minZoom={0.2}
-                maxZoom={1.5}
-                proOptions={{ hideAttribution: true }}
-              >
-                <Background color="#d6d3d1" gap={20} size={1} />
-                <Controls showInteractive={false} />
-              </ReactFlow>
-            </ReactFlowProvider>
-          </OrganogramaAcoesContext.Provider>
-          <div className="sede-fixa-legenda">
-            Borda âmbar: unidade que ganha funções na proposta da GGPAF · 41 funções na Sede (
-            {formatarBRL(REFERENCIA_GGPAF.sedeCentavos)})
-          </div>
-        </div>
+        <figure className="sede-figura-card">
+          <button
+            type="button"
+            className="sede-figura-btn"
+            onClick={() => setZoomAberto(true)}
+            title="Clique para ampliar a figura"
+          >
+            <img
+              src={imgUrl}
+              alt="Organograma proposto pela GGPAF — Total 97 funções (R$ 311.497,44), sendo 41 funções na Sede (R$ 137.345,71) e 56 nas UDs (R$ 174.151,73)"
+              className="sede-figura-img"
+            />
+          </button>
+          <figcaption className="sede-figura-legenda">
+            <span>
+              Proposta da GGPAF (fixa) · 41 funções na Sede ({formatarBRL(REFERENCIA_GGPAF.sedeCentavos)})
+            </span>
+            <span className="sede-figura-dica">Clique na imagem para ampliar</span>
+          </figcaption>
+        </figure>
 
         <div className="sede-quadro-indicadores">
           <h3>Quadro de servidores, funções e proporção (Sede × UDs)</h3>
 
           <div className="sede-bloco-servidores">
             <div className="sede-metrica-linha">
-              <span>Servidores no PAF (total)</span>
+              <span>Servidores na PAF (total)</span>
               <strong>{SERVIDORES_PAF.total} servidores</strong>
             </div>
             <div className="sede-barra-dupla">
@@ -234,6 +200,32 @@ export function PainelSedeFixo({ estadoGgpaf, impactoNacional }: PainelSedeFixoP
           </div>
         </div>
       </div>
+
+      {zoomAberto && (
+        <div
+          className="lightbox-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Organograma proposto pela GGPAF ampliado"
+          onClick={() => setZoomAberto(false)}
+        >
+          <div className="lightbox-conteudo" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="lightbox-fechar"
+              onClick={() => setZoomAberto(false)}
+              aria-label="Fechar visualização ampliada"
+            >
+              <X size={20} />
+            </button>
+            <img
+              src={imgUrl}
+              alt="Organograma proposto pela GGPAF em alta resolução"
+              className="lightbox-img"
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }

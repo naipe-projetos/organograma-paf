@@ -26,7 +26,7 @@ import {
 
 const propostaBase = propostaBaseRaw as PropostaBaseJson;
 
-describe('Cálculos do Organograma PAF (Proposta da Base)', () => {
+describe('Cálculos do Organograma PAF (Proposta da Base atualizada)', () => {
   it('Critério 1: todas as 5 regionais, UDs e total nacional batem centavo por centavo na carga inicial', () => {
     const erros = validarPropostaBase(propostaBase);
     expect(erros).toEqual([]);
@@ -35,11 +35,11 @@ describe('Cálculos do Organograma PAF (Proposta da Base)', () => {
     const impacto = calcularImpactoNacional(estados);
 
     const esperadoPorRegional: Record<RegionalId, { funcoes: number; centavos: number }> = {
-      'CRPAF-CO': { funcoes: 9, centavos: 2403005 },
-      'CRPAF-N': { funcoes: 13, centavos: 3603472 },
-      'CRPAF-NE': { funcoes: 20, centavos: 5330019 },
-      'CRPAF-S': { funcoes: 18, centavos: 4856684 },
-      'CRPAF-SE': { funcoes: 22, centavos: 5162457 },
+      'CRPAF-CO': { funcoes: 8, centavos: 2273562 },
+      'CRPAF-N': { funcoes: 14, centavos: 3953319 },
+      'CRPAF-NE': { funcoes: 20, centavos: 5498563 },
+      'CRPAF-S': { funcoes: 18, centavos: 4778894 },
+      'CRPAF-SE': { funcoes: 22, centavos: 5139692 },
     };
 
     for (const [id, esperado] of Object.entries(esperadoPorRegional) as Array<
@@ -53,21 +53,22 @@ describe('Cálculos do Organograma PAF (Proposta da Base)', () => {
     expect(impacto.udsCentavos).toBe(REFERENCIA_UDS_BASE.centavos);
     expect(impacto.nacionalFuncoes).toBe(REFERENCIA_TOTAL_BASE.funcoes);
     expect(impacto.nacionalCentavos).toBe(REFERENCIA_TOTAL_BASE.centavos);
+    expect(formatarBRL(impacto.nacionalCentavos)).toBe('R$\u00a0315.564,72');
   });
 
-  it('Critério 2: incluir Assistente FCE 03 em uma CVPAF da CRPAF-CO leva CO a R$ 25.324,48 e total nacional a R$ 313.975,22', () => {
+  it('Critério 2: incluir Assistente FCE 03 em CVPAF-MS e CVPAF-MT leva CRPAF-CO a R$ 25.324,48 e total nacional a R$ 318.153,58', () => {
     const estados = construirTodosEstadosBase(propostaBase);
     const co = estados['CRPAF-CO'];
 
     const nodesEditados = co.nodes.map((node) => {
-      if (node.id === 'CVPAF-MT') {
+      if (node.id === 'CVPAF-MS' || node.id === 'CVPAF-MT') {
         return {
           ...node,
           data: {
             ...node.data,
             funcoes: [
               ...node.data.funcoes,
-              { id: 'nova-fn-mt', cargo: 'Assistente estadual', fce: 3 as const },
+              { id: `nova-fn-${node.id}`, cargo: 'Assistente estadual', fce: 3 as const },
             ],
           },
         };
@@ -84,9 +85,9 @@ describe('Cálculos do Organograma PAF (Proposta da Base)', () => {
       ...estados,
       'CRPAF-CO': { ...co, nodes: nodesEditados },
     });
-    expect(impacto.nacionalFuncoes).toBe(111);
-    expect(impacto.nacionalCentavos).toBe(31397522);
-    expect(formatarBRL(impacto.nacionalCentavos)).toBe('R$\u00a0313.975,22');
+    expect(impacto.nacionalFuncoes).toBe(112);
+    expect(impacto.nacionalCentavos).toBe(31815358);
+    expect(formatarBRL(impacto.nacionalCentavos)).toBe('R$\u00a0318.153,58');
   });
 
   it('Critério 3: trocar chefe do PVPAF-Tabatinga de FCE 05 para FCE 07 aumenta CRPAF-N em exatamente R$ 809,55', () => {
@@ -109,7 +110,7 @@ describe('Cálculos do Organograma PAF (Proposta da Base)', () => {
 
     const novoResumo = calcularResumoRegional(nodesEditados);
     expect(novoResumo.totalCentavos - baseCentavos).toBe(80955);
-    expect(novoResumo.totalCentavos).toBe(3603472 + 80955);
+    expect(novoResumo.totalCentavos).toBe(3953319 + 80955);
 
     const diff = compararComPropostaBase(nodesEditados, norte.nodes);
     expect(diff.statusPorNodeId['PVPAF-Tabatinga']).toBe('alterada');
@@ -124,8 +125,8 @@ describe('Cálculos do Organograma PAF (Proposta da Base)', () => {
     // Remove PVPAF-Corumbá (FCE 05 = 209909 centavos)
     const nodesSemCorumba = co.nodes.filter((n) => n.id !== 'PVPAF-Corumbá');
     const resumo = calcularResumoRegional(nodesSemCorumba);
-    expect(resumo.totalFuncoes).toBe(8);
-    expect(resumo.totalCentavos).toBe(2403005 - valorFceCentavos(5));
+    expect(resumo.totalFuncoes).toBe(7);
+    expect(resumo.totalCentavos).toBe(2273562 - valorFceCentavos(5));
 
     // Adiciona caixa solta com função sem FCE
     const nodesComAlertas = [
@@ -148,7 +149,7 @@ describe('Cálculos do Organograma PAF (Proposta da Base)', () => {
     expect(alertas.funcoesSemFce[0].funcaoId).toBe('fn-sem-fce');
   });
 
-  it('Sede: organograma fixo da GGPAF (41 fn. / R$ 137.345,71) e Proposta da Base (28 fn. / R$ 99.124,42) batem centavo por centavo', () => {
+  it('Sede: proposta GGPAF (41 fn. / R$ 137.345,71) e Proposta da Base (28 fn. / R$ 99.124,42 com COVIG sob GFPAF) batem centavo por centavo', () => {
     expect(validarPropostaSede(SEDE_PROPOSTA_GGPAF)).toEqual([]);
     expect(validarPropostaSede(SEDE_PROPOSTA_BASE)).toEqual([]);
 
@@ -156,12 +157,21 @@ describe('Cálculos do Organograma PAF (Proposta da Base)', () => {
     expect(resumoGgpaf.totalFuncoes).toBe(REFERENCIA_GGPAF.sedeFuncoes);
     expect(resumoGgpaf.totalCentavos).toBe(REFERENCIA_GGPAF.sedeCentavos);
 
-    const resumoBaseSede = calcularResumoRegional(construirEstadoSede(SEDE_PROPOSTA_BASE).nodes);
+    const estadoBaseSede = construirEstadoSede(SEDE_PROPOSTA_BASE);
+    const resumoBaseSede = calcularResumoRegional(estadoBaseSede.nodes);
     expect(resumoBaseSede.totalFuncoes).toBe(REFERENCIA_SEDE_BASE.funcoes);
     expect(resumoBaseSede.totalCentavos).toBe(REFERENCIA_SEDE_BASE.centavos);
+
+    // Verifica que COVIG está subordinada a GFPAF e PVCIV a COVIG
+    expect(
+      estadoBaseSede.edges.some((e) => e.source === 'SEDE-GFPAF' && e.target === 'SEDE-COVIG'),
+    ).toBe(true);
+    expect(
+      estadoBaseSede.edges.some((e) => e.source === 'SEDE-COVIG' && e.target === 'SEDE-PVCIV'),
+    ).toBe(true);
   });
 
-  it('Sede editável: incluir um Assessor FCE 08 na GGPAF atualiza o total da Sede, o nacional e a proporção Sede × UDs', () => {
+  it('Sede editável: incluir um Assessor FCE 08 na GGPAF atualiza o total da Sede e o nacional', () => {
     const estados = construirTodosEstadosComSede(propostaBase);
     const sedeEditada = {
       ...estados.SEDE,

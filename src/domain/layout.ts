@@ -149,9 +149,10 @@ export function construirEstadoSede(propostaSede: PropostaSedeJson): EstadoRegio
   const edges: OrganogramaEdge[] = [];
 
   const topo = propostaSede.unidades.find((u) => !u.pai);
-  const staffs = propostaSede.unidades.filter((u) => u.staff);
-  const nivel1 = propostaSede.unidades.filter((u) => u.pai === topo?.id && !u.staff);
-  const filhosPorPai = new Map<string, typeof propostaSede.unidades>();
+  const staffsEsq = propostaSede.unidades.filter((u) => u.staffLado === 'left');
+  const staffsDir = propostaSede.unidades.filter((u) => u.staffLado === 'right');
+  const nivel1 = propostaSede.unidades.filter((u) => u.pai === topo?.id && !u.staffLado);
+  const filhosPorPai = new Map<string, PropostaSedeJson['unidades']>();
 
   for (const u of propostaSede.unidades) {
     if (!u.pai || u.pai === topo?.id) continue;
@@ -160,9 +161,10 @@ export function construirEstadoSede(propostaSede: PropostaSedeJson): EstadoRegio
     filhosPorPai.set(u.pai, lista);
   }
 
-  const colGap = 34;
+  const colGap = 56;
   const colStep = LARGURA_NO + colGap;
-  const totalLargura = Math.max(1, nivel1.length) * LARGURA_NO + Math.max(0, nivel1.length - 1) * colGap;
+  const totalLargura =
+    Math.max(2, nivel1.length) * LARGURA_NO + Math.max(1, nivel1.length - 1) * colGap;
   const centroX = Math.round(totalLargura / 2);
 
   const criarNo = (
@@ -188,31 +190,52 @@ export function construirEstadoSede(propostaSede: PropostaSedeJson): EstadoRegio
     },
   });
 
-  // 1. Topo (GGPAF) centralizado
-  let yCursor = 24;
+  // 1. Topo (GGPAF) centralizado sobre o eixo principal
+  let yCursor = 20;
   if (topo) {
     const noTopo = criarNo(topo, Math.round(centroX - LARGURA_NO / 2), yCursor);
     nodes.push(noTopo);
     yCursor += estimarAlturaNo(noTopo) + 28;
   }
 
-  // 2. Unidades de staff/assessoria (ex.: NAIPE) à direita do tronco central, acima da linha das coordenações/gerências
-  if (staffs.length > 0 && topo) {
-    const staffX = centroX + 44;
-    for (const st of staffs) {
-      const noStaff = criarNo(st, staffX, yCursor);
-      nodes.push(noStaff);
+  // 2. Coordenações transversais (CMPAF e COPIS à esquerda; NAIPE à direita) ligadas diretamente à GGPAF
+  if ((staffsEsq.length > 0 || staffsDir.length > 0) && topo) {
+    let yEsq = yCursor;
+    const esqX = centroX - LARGURA_NO - 44;
+    for (const st of staffsEsq) {
+      const no = criarNo(st, esqX, yEsq);
+      nodes.push(no);
+      edges.push({
+        ...criarEdgePadrao(topo.id, st.id),
+        targetHandle: 'right',
+      });
+      yEsq += estimarAlturaNo(no) + 18;
+    }
+
+    const alturaBlocoEsq = Math.max(0, yEsq - yCursor - 18);
+    const dirX = centroX + 44;
+    const alturaTotalDir = staffsDir.reduce(
+      (acc, st, i) => acc + estimarAlturaNo(criarNo(st, 0, 0)) + (i > 0 ? 18 : 0),
+      0,
+    );
+    let yDir = yCursor + Math.max(0, Math.round((alturaBlocoEsq - alturaTotalDir) / 2));
+
+    for (const st of staffsDir) {
+      const no = criarNo(st, dirX, yDir);
+      nodes.push(no);
       edges.push({
         ...criarEdgePadrao(topo.id, st.id),
         targetHandle: 'left',
       });
-      yCursor += estimarAlturaNo(noStaff) + 34;
+      yDir += estimarAlturaNo(no) + 18;
     }
+
+    yCursor = Math.max(yEsq, yDir) + 28;
   } else {
-    yCursor += 36;
+    yCursor += 30;
   }
 
-  // 3. Linha principal (COVIG, CMPAF, COPIS, GCPAF, GFPAF) + postos empilhados em coluna abaixo de cada uma
+  // 3. Linha das gerências (GCPAF e GFPAF) + postos empilhados em coluna vertical (com PVCIV ao lado da COVIG)
   const yNivel1 = yCursor;
   nivel1.forEach((u, idx) => {
     const x = idx * colStep;
@@ -231,7 +254,22 @@ export function construirEstadoSede(propostaSede: PropostaSedeJson): EstadoRegio
         ...criarEdgePadrao(u.id, filho.id),
         targetHandle: 'left',
       });
-      yFilho += estimarAlturaNo(noFilho) + 16;
+
+      // Subordinados de 3º nível (ex.: PVCIV subordinado à COVIG, posicionado à direita)
+      const netos = filhosPorPai.get(filho.id) ?? [];
+      let yNeto = yFilho + 22;
+      for (const neto of netos) {
+        const netoX = neto.subordinadoLateral ? x + LARGURA_NO + 46 : x + 36;
+        const noNeto = criarNo(neto, netoX, yNeto);
+        nodes.push(noNeto);
+        edges.push({
+          ...criarEdgePadrao(filho.id, neto.id),
+          targetHandle: 'left',
+        });
+        yNeto += estimarAlturaNo(noNeto) + 16;
+      }
+
+      yFilho += estimarAlturaNo(noFilho) + 18;
     }
   });
 

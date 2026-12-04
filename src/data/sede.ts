@@ -6,7 +6,10 @@ export interface UnidadeSedeJson {
   pai?: string;
   obs?: string;
   destaqueAmbar?: boolean;
-  staff?: boolean;
+  /** Coordenações transversais ligadas diretamente ao eixo da GGPAF */
+  staffLado?: 'left' | 'right';
+  /** Unidade subordinada exibida lateralmente ao lado do pai (ex.: PVCIV ao lado da COVIG) */
+  subordinadoLateral?: boolean;
   gerencia?: boolean;
   funcoes: FuncaoJson[];
 }
@@ -24,7 +27,8 @@ function repetir(cargo: string, fce: NivelFce, qtd: number): FuncaoJson[] {
 }
 
 /**
- * Organograma proposto pela Sede (GGPAF) — FIXO / referência.
+ * Organograma proposto pela Sede (GGPAF) — referência para conferência matemática.
+ * Na interface é exibido como figura fixa (slide 3 em PNG de alta resolução).
  * Fonte: apresentação PAF em rede, slide 3 (41 funções · R$ 137.345,71).
  */
 export const SEDE_PROPOSTA_GGPAF: PropostaSedeJson = {
@@ -76,6 +80,7 @@ export const SEDE_PROPOSTA_GGPAF: PropostaSedeJson = {
       id: 'GGPAF-GCPAF',
       rotulo: 'GCPAF',
       pai: 'GGPAF-Sede',
+      gerencia: true,
       funcoes: [{ cargo: 'Gerente', fce: 13 }, ...repetir('Assessor', 8, 2)],
     },
     {
@@ -117,6 +122,7 @@ export const SEDE_PROPOSTA_GGPAF: PropostaSedeJson = {
       id: 'GGPAF-GFPAF',
       rotulo: 'GFPAF',
       pai: 'GGPAF-Sede',
+      gerencia: true,
       destaqueAmbar: true,
       funcoes: [
         { cargo: 'Gerente', fce: 13 },
@@ -157,7 +163,9 @@ export const SEDE_PROPOSTA_GGPAF: PropostaSedeJson = {
 
 /**
  * Organograma da Sede na Proposta da Base — EDITÁVEL.
- * Fonte: apresentação PAF em rede, slide 13 (28 funções · R$ 99.124,42).
+ * Fonte: apresentação PAF em rede, slide 13 atualizado (28 funções · R$ 99.124,42).
+ * - Coordenações transversais ligadas diretamente à GGPAF: CMPAF e COPIS (esquerda), NAIPE (direita).
+ * - Duas gerências: GCPAF (PAFPS, PAFME, PAFCO, PAFRE) e GFPAF (COVIG -> PVCIV, PVAFE + Recintos + Fronteiras, Portos + Aeroportos).
  */
 export const SEDE_PROPOSTA_BASE: PropostaSedeJson = {
   id: 'SEDE-BASE',
@@ -171,36 +179,28 @@ export const SEDE_PROPOSTA_BASE: PropostaSedeJson = {
       funcoes: [{ cargo: 'Gerente-Geral', fce: 15 }, ...repetir('Assessor', 8, 2)],
     },
     {
-      id: 'SEDE-NAIPE',
-      rotulo: 'NAIPE',
-      pai: 'SEDE-GGPAF',
-      obs: 'Núcleo de Articulação, Inovação, Projetos e Estratégia',
-      destaqueAmbar: true,
-      staff: true,
-      funcoes: [{ cargo: 'Coordenador', fce: 11 }, { cargo: 'Assistente', fce: 4 }],
-    },
-    {
-      id: 'SEDE-COVIG',
-      rotulo: 'COVIG',
-      pai: 'SEDE-GGPAF',
-      funcoes: [{ cargo: 'Coordenador', fce: 11 }, { cargo: 'Assistente', fce: 4 }],
-    },
-    {
-      id: 'SEDE-PVCIV',
-      rotulo: 'PVCIV',
-      pai: 'SEDE-COVIG',
-      funcoes: [{ cargo: 'Chefe de posto', fce: 8 }],
-    },
-    {
       id: 'SEDE-CMPAF',
       rotulo: 'CMPAF',
       pai: 'SEDE-GGPAF',
+      obs: 'Coordenação transversal',
+      staffLado: 'left',
       funcoes: [{ cargo: 'Coordenador', fce: 11 }, { cargo: 'Assistente', fce: 4 }],
     },
     {
       id: 'SEDE-COPIS',
       rotulo: 'COPIS',
       pai: 'SEDE-GGPAF',
+      obs: 'Coordenação transversal',
+      staffLado: 'left',
+      funcoes: [{ cargo: 'Coordenador', fce: 11 }, { cargo: 'Assistente', fce: 4 }],
+    },
+    {
+      id: 'SEDE-NAIPE',
+      rotulo: 'NAIPE',
+      pai: 'SEDE-GGPAF',
+      obs: 'Núcleo de Articulação, Inovação, Projetos e Estratégia',
+      destaqueAmbar: true,
+      staffLado: 'right',
       funcoes: [{ cargo: 'Coordenador', fce: 11 }, { cargo: 'Assistente', fce: 4 }],
     },
     {
@@ -240,6 +240,19 @@ export const SEDE_PROPOSTA_BASE: PropostaSedeJson = {
       pai: 'SEDE-GGPAF',
       gerencia: true,
       funcoes: [{ cargo: 'Gerente', fce: 13 }, { cargo: 'Assistente', fce: 4 }],
+    },
+    {
+      id: 'SEDE-COVIG',
+      rotulo: 'COVIG',
+      pai: 'SEDE-GFPAF',
+      funcoes: [{ cargo: 'Coordenador', fce: 11 }, { cargo: 'Assistente', fce: 4 }],
+    },
+    {
+      id: 'SEDE-PVCIV',
+      rotulo: 'PVCIV',
+      pai: 'SEDE-COVIG',
+      subordinadoLateral: true,
+      funcoes: [{ cargo: 'Chefe de posto', fce: 8 }],
     },
     {
       id: 'SEDE-PVAFE-RF',

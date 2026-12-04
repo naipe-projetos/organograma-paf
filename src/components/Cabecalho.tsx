@@ -27,7 +27,7 @@ export function Cabecalho({
           <div className="topbar-titles">
             <h1>PAF em rede — Monte o organograma da sua regional</h1>
             <p>
-              Ponto de partida: Proposta da Base (110 funções, R$ 312.680,79). Altere, inclua ou
+              Ponto de partida: Proposta da Base (110 funções, R$ 315.564,72). Altere, inclua ou
               retire peças; os valores são recalculados a cada mudança.
             </p>
           </div>
