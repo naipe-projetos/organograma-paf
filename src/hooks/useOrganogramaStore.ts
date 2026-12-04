@@ -80,6 +80,15 @@ function carregarEstadosIniciais(estadosBase: MapaEstadosEscopos): MapaEstadosEs
     const parsed = JSON.parse(salvo) as Partial<Record<EscopoId, unknown>>;
     for (const id of ORDEM_ESCOPOS) {
       if (estadoValido(parsed[id])) {
+        // Atualiza automaticamente a SEDE se o estado salvo ainda for o layout antigo (sem NAIPE em staff)
+        if (id === 'SEDE') {
+          const salvoSede = parsed[id];
+          const naipeAntiga = salvoSede.nodes.find((n) => n.id === 'SEDE-NAIPE');
+          if (naipeAntiga && !naipeAntiga.data.obs) {
+            resultado[id] = clonarEstado(estadosBase[id]);
+            continue;
+          }
+        }
         resultado[id] = parsed[id];
       }
     }

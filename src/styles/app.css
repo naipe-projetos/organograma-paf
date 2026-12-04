@@ -804,6 +804,21 @@ body,
   color: #ffffff;
 }
 
+.unidade-node.eh-gerencia .unidade-header {
+  background: #227970;
+  color: #ffffff;
+}
+
+.unidade-node.eh-gerencia .unidade-btn-icon {
+  color: #e6f0ee;
+}
+
+.unidade-handle-lateral {
+  width: 7px !important;
+  height: 7px !important;
+  opacity: 0.75;
+}
+
 .unidade-node.tipo-crpaf .unidade-btn-icon {
   color: #e6f0ee;
 }

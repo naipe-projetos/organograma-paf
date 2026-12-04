@@ -6,6 +6,8 @@ export interface UnidadeSedeJson {
   pai?: string;
   obs?: string;
   destaqueAmbar?: boolean;
+  staff?: boolean;
+  gerencia?: boolean;
   funcoes: FuncaoJson[];
 }
 
@@ -172,6 +174,9 @@ export const SEDE_PROPOSTA_BASE: PropostaSedeJson = {
       id: 'SEDE-NAIPE',
       rotulo: 'NAIPE',
       pai: 'SEDE-GGPAF',
+      obs: 'Núcleo de Articulação, Inovação, Projetos e Estratégia',
+      destaqueAmbar: true,
+      staff: true,
       funcoes: [{ cargo: 'Coordenador', fce: 11 }, { cargo: 'Assistente', fce: 4 }],
     },
     {
@@ -202,6 +207,7 @@ export const SEDE_PROPOSTA_BASE: PropostaSedeJson = {
       id: 'SEDE-GCPAF',
       rotulo: 'GCPAF',
       pai: 'SEDE-GGPAF',
+      gerencia: true,
       funcoes: [{ cargo: 'Gerente', fce: 13 }, { cargo: 'Assistente', fce: 4 }],
     },
     {
@@ -232,6 +238,7 @@ export const SEDE_PROPOSTA_BASE: PropostaSedeJson = {
       id: 'SEDE-GFPAF',
       rotulo: 'GFPAF',
       pai: 'SEDE-GGPAF',
+      gerencia: true,
       funcoes: [{ cargo: 'Gerente', fce: 13 }, { cargo: 'Assistente', fce: 4 }],
     },
     {

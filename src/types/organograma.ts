@@ -29,6 +29,7 @@ export interface UnidadeNodeData extends Record<string, unknown> {
   obs?: string;
   pde_designado?: boolean;
   a_criar?: boolean;
+  ehGerencia?: boolean;
   funcoes: FuncaoItem[];
   /** Usado apenas para exibir unidades removidas no modo comparação */
   removidaNaComparacao?: boolean;

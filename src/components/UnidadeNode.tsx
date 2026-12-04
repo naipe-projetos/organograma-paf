@@ -37,6 +37,7 @@ export function UnidadeNodeComponent({ id, data, selected }: NodeProps<UnidadeNo
   const classesCaixa = [
     'unidade-node',
     `tipo-${data.tipo.toLowerCase()}`,
+    data.ehGerencia ? 'eh-gerencia' : '',
     ehPdeNaoDesignado || ehSedeAmbar ? 'pde-nao-designado' : '',
     selected ? 'selecionada' : '',
     statusDiff ? `diff-${statusDiff}` : '',
@@ -136,6 +137,7 @@ export function UnidadeNodeComponent({ id, data, selected }: NodeProps<UnidadeNo
       onDrop={handleDropCaixa}
     >
       <Handle type="target" position={Position.Top} className="unidade-handle" />
+      <Handle id="left" type="target" position={Position.Left} className="unidade-handle unidade-handle-lateral" />
 
       <div className="unidade-header">
         <div className="unidade-titulo-wrap">
