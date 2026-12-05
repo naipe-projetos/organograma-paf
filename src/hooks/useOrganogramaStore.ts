@@ -20,7 +20,7 @@ import type {
   UnidadeNode,
 } from '../types/organograma';
 
-const STORAGE_ESTADOS_KEY = 'organograma_paf_estados_v2';
+const STORAGE_ESTADOS_KEY = 'organograma_paf_estados_v3';
 const LIMITE_HISTORICO = 60;
 
 export const PROPOSTA_BASE = propostaBaseRaw as PropostaBaseJson;
@@ -243,7 +243,7 @@ export function useOrganogramaStore() {
           : tipo === 'PVPAF'
             ? [{ id: criarIdUnico('fn'), cargo: 'Chefe de posto', fce: opcoes?.pde_designado === false ? 5 : 7 }]
             : tipo === 'SEDE'
-              ? [{ id: criarIdUnico('fn'), cargo: 'Chefe de posto', fce: 8 }]
+              ? [{ id: criarIdUnico('fn'), cargo: 'Chefe de posto', fce: 7 }]
               : []);
 
       const novoNo: UnidadeNode = {

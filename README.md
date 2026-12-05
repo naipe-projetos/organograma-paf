@@ -27,7 +27,7 @@ A compilação gera os arquivos estáticos em `dist/`, já configurados com `bas
 ## Como atualizar os dados em `src/data/`
 
 - `src/data/fce.ts`: valores mensais das FCEs 03 a 15 (Lei nº 11.526/2007, Anexo I, tabela f, jan/2026) armazenados em centavos inteiros, quantitativo de servidores (62 na Sede e 343 nas UDs) e referências fixas da Proposta da Base, da GGPAF e da estrutura atual.
-- `src/data/sede.ts`: estrutura da Sede proposta pela GGPAF (fixa, 41 funções, R$ 137.345,71) e estrutura da Sede na Proposta da Base (editável, 28 funções, R$ 99.124,42).
+- `src/data/sede.ts`: estrutura da Sede proposta pela GGPAF (fixa, 41 funções, R$ 137.345,71) e estrutura da Sede na Proposta da Base (editável, 28 funções, R$ 95.992,83, com chefes de posto em FCE 07 por isonomia com a base).
 - `src/data/proposta-base.json`: estrutura das 5 CRPAFs, suas CVPAFs, PVPAFs, flags `pde_designado` e `a_criar`, funções e totais de conferência (`total_funcoes` e `total_valor`).
 - `src/data/justificativas.ts`: textos resumidos dos critérios da Sede e de cada regional exibidos no painel lateral.
 

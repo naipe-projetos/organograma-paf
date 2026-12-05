@@ -163,15 +163,16 @@ export const SEDE_PROPOSTA_GGPAF: PropostaSedeJson = {
 
 /**
  * Organograma da Sede na Proposta da Base — EDITÁVEL.
- * Fonte: apresentação PAF em rede, slide 13 atualizado (28 funções · R$ 99.124,42).
+ * Fonte: apresentação PAF em rede, slide 13 atualizado (28 funções · R$ 95.992,83).
  * - Coordenações transversais ligadas diretamente à GGPAF: CMPAF e COPIS (esquerda), NAIPE (direita).
  * - Duas gerências: GCPAF (PAFPS, PAFME, PAFCO, PAFRE) e GFPAF (COVIG -> PVCIV, PVAFE + Recintos + Fronteiras, Portos + Aeroportos).
+ * - Chefes de posto da Sede em FCE 07 por isonomia com os postos da base.
  */
 export const SEDE_PROPOSTA_BASE: PropostaSedeJson = {
   id: 'SEDE-BASE',
   titulo: 'Organograma da Sede — Proposta da Base',
   total_funcoes: 28,
-  total_valor: 99124.42,
+  total_valor: 95992.83,
   unidades: [
     {
       id: 'SEDE-GGPAF',
@@ -214,25 +215,25 @@ export const SEDE_PROPOSTA_BASE: PropostaSedeJson = {
       id: 'SEDE-PAFPS',
       rotulo: 'PAFPS',
       pai: 'SEDE-GCPAF',
-      funcoes: [{ cargo: 'Chefe de posto', fce: 8 }, { cargo: 'Assistente', fce: 4 }],
+      funcoes: [{ cargo: 'Chefe de posto', fce: 7 }, { cargo: 'Assistente', fce: 4 }],
     },
     {
       id: 'SEDE-PAFME',
       rotulo: 'PAFME',
       pai: 'SEDE-GCPAF',
-      funcoes: [{ cargo: 'Chefe de posto', fce: 8 }, { cargo: 'Assistente', fce: 4 }],
+      funcoes: [{ cargo: 'Chefe de posto', fce: 7 }, { cargo: 'Assistente', fce: 4 }],
     },
     {
       id: 'SEDE-PAFCO',
       rotulo: 'PAFCO',
       pai: 'SEDE-GCPAF',
-      funcoes: [{ cargo: 'Chefe de posto', fce: 8 }, { cargo: 'Assistente', fce: 4 }],
+      funcoes: [{ cargo: 'Chefe de posto', fce: 7 }, { cargo: 'Assistente', fce: 4 }],
     },
     {
       id: 'SEDE-PAFRE',
       rotulo: 'PAFRE',
       pai: 'SEDE-GCPAF',
-      funcoes: [{ cargo: 'Chefe de posto', fce: 8 }, { cargo: 'Assistente', fce: 4 }],
+      funcoes: [{ cargo: 'Chefe de posto', fce: 7 }, { cargo: 'Assistente', fce: 4 }],
     },
     {
       id: 'SEDE-GFPAF',
@@ -252,19 +253,19 @@ export const SEDE_PROPOSTA_BASE: PropostaSedeJson = {
       rotulo: 'PVCIV',
       pai: 'SEDE-COVIG',
       subordinadoLateral: true,
-      funcoes: [{ cargo: 'Chefe de posto', fce: 8 }],
+      funcoes: [{ cargo: 'Chefe de posto', fce: 7 }],
     },
     {
       id: 'SEDE-PVAFE-RF',
       rotulo: 'PVAFE + Recintos + Fronteiras',
       pai: 'SEDE-GFPAF',
-      funcoes: [{ cargo: 'Chefe de posto', fce: 8 }, { cargo: 'Assistente', fce: 4 }],
+      funcoes: [{ cargo: 'Chefe de posto', fce: 7 }, { cargo: 'Assistente', fce: 4 }],
     },
     {
       id: 'SEDE-Portos-Aero',
       rotulo: 'Portos + Aeroportos',
       pai: 'SEDE-GFPAF',
-      funcoes: [{ cargo: 'Chefe de posto', fce: 8 }, { cargo: 'Assistente', fce: 4 }],
+      funcoes: [{ cargo: 'Chefe de posto', fce: 7 }, { cargo: 'Assistente', fce: 4 }],
     },
   ],
 };

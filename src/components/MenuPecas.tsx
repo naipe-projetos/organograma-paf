@@ -197,13 +197,26 @@ export function MenuPecas({
                 className="peca-item peca-funcao"
                 draggable
                 onDragStart={(e) =>
-                  iniciarDrag(e, { kind: 'funcao', cargo: 'Chefe de posto', fce: 8 })
+                  iniciarDrag(e, { kind: 'funcao', cargo: 'Assessor', fce: 8 })
                 }
               >
                 <UserCheck size={15} />
                 <div>
-                  <strong>Chefe / Assessor</strong>
+                  <strong>Assessor</strong>
                   <span>FCE 08 · {formatarBRL(valorFceCentavos(8))}</span>
+                </div>
+              </div>
+              <div
+                className="peca-item peca-funcao"
+                draggable
+                onDragStart={(e) =>
+                  iniciarDrag(e, { kind: 'funcao', cargo: 'Chefe de posto', fce: 7 })
+                }
+              >
+                <UserCheck size={15} />
+                <div>
+                  <strong>Chefe de posto</strong>
+                  <span>FCE 07 · {formatarBRL(valorFceCentavos(7))}</span>
                 </div>
               </div>
               <div

@@ -53,10 +53,10 @@ describe('Cálculos do Organograma PAF (Proposta da Base atualizada)', () => {
     expect(impacto.udsCentavos).toBe(REFERENCIA_UDS_BASE.centavos);
     expect(impacto.nacionalFuncoes).toBe(REFERENCIA_TOTAL_BASE.funcoes);
     expect(impacto.nacionalCentavos).toBe(REFERENCIA_TOTAL_BASE.centavos);
-    expect(formatarBRL(impacto.nacionalCentavos)).toBe('R$\u00a0315.564,72');
+    expect(formatarBRL(impacto.nacionalCentavos)).toBe('R$\u00a0312.433,13');
   });
 
-  it('Critério 2: incluir Assistente FCE 03 em CVPAF-MS e CVPAF-MT leva CRPAF-CO a R$ 25.324,48 e total nacional a R$ 318.153,58', () => {
+  it('Critério 2: incluir Assistente FCE 03 em CVPAF-MS e CVPAF-MT leva CRPAF-CO a R$ 25.324,48 e total nacional a R$ 315.021,99', () => {
     const estados = construirTodosEstadosBase(propostaBase);
     const co = estados['CRPAF-CO'];
 
@@ -86,8 +86,8 @@ describe('Cálculos do Organograma PAF (Proposta da Base atualizada)', () => {
       'CRPAF-CO': { ...co, nodes: nodesEditados },
     });
     expect(impacto.nacionalFuncoes).toBe(112);
-    expect(impacto.nacionalCentavos).toBe(31815358);
-    expect(formatarBRL(impacto.nacionalCentavos)).toBe('R$\u00a0318.153,58');
+    expect(impacto.nacionalCentavos).toBe(31502199);
+    expect(formatarBRL(impacto.nacionalCentavos)).toBe('R$\u00a0315.021,99');
   });
 
   it('Critério 3: trocar chefe do PVPAF-Tabatinga de FCE 05 para FCE 07 aumenta CRPAF-N em exatamente R$ 809,55', () => {
@@ -149,7 +149,7 @@ describe('Cálculos do Organograma PAF (Proposta da Base atualizada)', () => {
     expect(alertas.funcoesSemFce[0].funcaoId).toBe('fn-sem-fce');
   });
 
-  it('Sede: proposta GGPAF (41 fn. / R$ 137.345,71) e Proposta da Base (28 fn. / R$ 99.124,42 com COVIG sob GFPAF) batem centavo por centavo', () => {
+  it('Sede: proposta GGPAF (41 fn. / R$ 137.345,71) e Proposta da Base (28 fn. / R$ 95.992,83 com Chefes FCE 07 e COVIG sob GFPAF) batem centavo por centavo', () => {
     expect(validarPropostaSede(SEDE_PROPOSTA_GGPAF)).toEqual([]);
     expect(validarPropostaSede(SEDE_PROPOSTA_BASE)).toEqual([]);
 

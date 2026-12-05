@@ -61,7 +61,7 @@ export function formatarPercentual(deltaCentavos: number, baseCentavos: number):
 /** Referências nacionais fixas em centavos inteiros (Lei 11.526/2007, jan/2026) */
 export const REFERENCIA_SEDE_BASE = {
   funcoes: 28,
-  centavos: 9912442, // R$ 99.124,42
+  centavos: 9599283, // R$ 95.992,83
 };
 
 export const REFERENCIA_UDS_BASE = {
@@ -71,7 +71,7 @@ export const REFERENCIA_UDS_BASE = {
 
 export const REFERENCIA_TOTAL_BASE = {
   funcoes: 110,
-  centavos: 31556472, // R$ 315.564,72
+  centavos: 31243313, // R$ 312.433,13
 };
 
 export const REFERENCIA_GGPAF = {
