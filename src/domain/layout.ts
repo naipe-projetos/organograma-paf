@@ -16,7 +16,11 @@ export const LARGURA_NO = 256;
 export function estimarAlturaNo(node: UnidadeNode): number {
   const numFuncoes = node.data.funcoes.length;
   const temObs = Boolean(node.data.obs);
-  const temBadges = Boolean(node.data.a_criar || (node.data.tipo === 'PVPAF' && node.data.pde_designado === false));
+  const temBadges = Boolean(
+    node.data.a_criar ||
+      node.data.postoVirtual ||
+      (node.data.tipo === 'PVPAF' && node.data.pde_designado === false),
+  );
   const cabecalho = 48 + (temObs ? 18 : 0) + (temBadges ? 22 : 0);
   const linhasFuncoes = Math.max(1, numFuncoes) * 34;
   return cabecalho + linhasFuncoes + 22;
@@ -182,6 +186,7 @@ export function construirEstadoSede(propostaSede: PropostaSedeJson): EstadoRegio
       obs: u.obs,
       pde_designado: u.destaqueAmbar ? false : undefined,
       ehGerencia: u.gerencia,
+      postoVirtual: u.postoVirtual,
       funcoes: u.funcoes.map((f, idx) => ({
         id: `${u.id}::fn-${idx}`,
         cargo: f.cargo,
@@ -198,7 +203,7 @@ export function construirEstadoSede(propostaSede: PropostaSedeJson): EstadoRegio
     yCursor += estimarAlturaNo(noTopo) + 28;
   }
 
-  // 2. Coordenações transversais (CMPAF e COPIS à esquerda; NAIPE à direita) ligadas diretamente à GGPAF
+  // 2. Coordenações transversais (CMPAF e COVIG à esquerda; COPIS e NAIPE à direita) ligadas diretamente à GGPAF
   if ((staffsEsq.length > 0 || staffsDir.length > 0) && topo) {
     let yEsq = yCursor;
     const esqX = centroX - LARGURA_NO - 44;
@@ -209,17 +214,27 @@ export function construirEstadoSede(propostaSede: PropostaSedeJson): EstadoRegio
         ...criarEdgePadrao(topo.id, st.id),
         targetHandle: 'right',
       });
+
+      // Subordinado lateral de uma coordenação transversal (ex.: PVCIV à esquerda da COVIG)
+      const filhosStaff = filhosPorPai.get(st.id) ?? [];
+      let ySub = yEsq + 18;
+      for (const sub of filhosStaff) {
+        const subX = sub.subordinadoLado === 'left' ? esqX - LARGURA_NO - 36 : esqX + LARGURA_NO + 36;
+        const noSub = criarNo(sub, subX, ySub);
+        nodes.push(noSub);
+        edges.push({
+          ...criarEdgePadrao(st.id, sub.id),
+          sourceHandle: sub.subordinadoLado === 'left' ? 'source-left' : undefined,
+          targetHandle: sub.subordinadoLado === 'left' ? 'right' : 'left',
+        });
+        ySub += estimarAlturaNo(noSub) + 16;
+      }
+
       yEsq += estimarAlturaNo(no) + 18;
     }
 
-    const alturaBlocoEsq = Math.max(0, yEsq - yCursor - 18);
     const dirX = centroX + 44;
-    const alturaTotalDir = staffsDir.reduce(
-      (acc, st, i) => acc + estimarAlturaNo(criarNo(st, 0, 0)) + (i > 0 ? 18 : 0),
-      0,
-    );
-    let yDir = yCursor + Math.max(0, Math.round((alturaBlocoEsq - alturaTotalDir) / 2));
-
+    let yDir = yCursor;
     for (const st of staffsDir) {
       const no = criarNo(st, dirX, yDir);
       nodes.push(no);
@@ -235,7 +250,7 @@ export function construirEstadoSede(propostaSede: PropostaSedeJson): EstadoRegio
     yCursor += 30;
   }
 
-  // 3. Linha das gerências (GCPAF e GFPAF) + postos empilhados em coluna vertical (com PVCIV ao lado da COVIG)
+  // 3. Linha das gerências (GCPAF e GFPAF) + subordinados empilhados em coluna vertical
   const yNivel1 = yCursor;
   nivel1.forEach((u, idx) => {
     const x = idx * colStep;
@@ -255,16 +270,20 @@ export function construirEstadoSede(propostaSede: PropostaSedeJson): EstadoRegio
         targetHandle: 'left',
       });
 
-      // Subordinados de 3º nível (ex.: PVCIV subordinado à COVIG, posicionado à direita)
       const netos = filhosPorPai.get(filho.id) ?? [];
       let yNeto = yFilho + 22;
       for (const neto of netos) {
-        const netoX = neto.subordinadoLateral ? x + LARGURA_NO + 46 : x + 36;
+        const netoX =
+          neto.subordinadoLado === 'left'
+            ? x - LARGURA_NO - 30
+            : neto.subordinadoLado === 'right'
+              ? x + LARGURA_NO + 46
+              : x + 36;
         const noNeto = criarNo(neto, netoX, yNeto);
         nodes.push(noNeto);
         edges.push({
           ...criarEdgePadrao(filho.id, neto.id),
-          targetHandle: 'left',
+          targetHandle: neto.subordinadoLado === 'left' ? 'right' : 'left',
         });
         yNeto += estimarAlturaNo(noNeto) + 16;
       }

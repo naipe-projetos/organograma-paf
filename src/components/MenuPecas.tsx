@@ -184,13 +184,13 @@ export function MenuPecas({
                 className="peca-item peca-funcao"
                 draggable
                 onDragStart={(e) =>
-                  iniciarDrag(e, { kind: 'funcao', cargo: 'Coordenador', fce: 11 })
+                  iniciarDrag(e, { kind: 'funcao', cargo: 'Coordenador', fce: 10 })
                 }
               >
                 <UserCog size={15} />
                 <div>
                   <strong>Coordenador</strong>
-                  <span>FCE 11 · {formatarBRL(valorFceCentavos(11))}</span>
+                  <span>FCE 10 · {formatarBRL(valorFceCentavos(10))}</span>
                 </div>
               </div>
               <div
@@ -210,13 +210,13 @@ export function MenuPecas({
                 className="peca-item peca-funcao"
                 draggable
                 onDragStart={(e) =>
-                  iniciarDrag(e, { kind: 'funcao', cargo: 'Chefe de posto', fce: 7 })
+                  iniciarDrag(e, { kind: 'funcao', cargo: 'Chefe de posto', fce: 6 })
                 }
               >
                 <UserCheck size={15} />
                 <div>
                   <strong>Chefe de posto</strong>
-                  <span>FCE 07 · {formatarBRL(valorFceCentavos(7))}</span>
+                  <span>FCE 06 · {formatarBRL(valorFceCentavos(6))}</span>
                 </div>
               </div>
               <div
@@ -237,13 +237,13 @@ export function MenuPecas({
                 className="peca-item peca-funcao"
                 draggable
                 onDragStart={(e) =>
-                  iniciarDrag(e, { kind: 'funcao', cargo: 'Chefe de posto', fce: 7 })
+                  iniciarDrag(e, { kind: 'funcao', cargo: 'Chefe de posto', fce: 6 })
                 }
               >
                 <UserCheck size={15} />
                 <div>
                   <strong>Chefe de posto</strong>
-                  <span>FCE 07 · {formatarBRL(valorFceCentavos(7))}</span>
+                  <span>FCE 06 · {formatarBRL(valorFceCentavos(6))}</span>
                 </div>
               </div>
 
@@ -262,12 +262,14 @@ export function MenuPecas({
               <div
                 className="peca-item peca-funcao"
                 draggable
-                onDragStart={(e) => iniciarDrag(e, { kind: 'funcao', cargo: 'Coordenador', fce: 9 })}
+                onDragStart={(e) =>
+                  iniciarDrag(e, { kind: 'funcao', cargo: 'Coordenador Estadual', fce: 8 })
+                }
               >
                 <UserCog size={15} />
                 <div>
                   <strong>Coordenador</strong>
-                  <span>FCE 09 · {formatarBRL(valorFceCentavos(9))}</span>
+                  <span>FCE 08 · {formatarBRL(valorFceCentavos(8))}</span>
                 </div>
               </div>
             </>

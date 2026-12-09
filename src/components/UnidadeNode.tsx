@@ -38,6 +38,7 @@ export function UnidadeNodeComponent({ id, data, selected }: NodeProps<UnidadeNo
     'unidade-node',
     `tipo-${data.tipo.toLowerCase()}`,
     data.ehGerencia ? 'eh-gerencia' : '',
+    data.postoVirtual ? 'posto-virtual' : '',
     ehPdeNaoDesignado || ehSedeAmbar ? 'pde-nao-designado' : '',
     selected ? 'selecionada' : '',
     statusDiff ? `diff-${statusDiff}` : '',
@@ -138,6 +139,7 @@ export function UnidadeNodeComponent({ id, data, selected }: NodeProps<UnidadeNo
     >
       <Handle type="target" position={Position.Top} className="unidade-handle" />
       <Handle id="left" type="target" position={Position.Left} className="unidade-handle unidade-handle-lateral" />
+      <Handle id="source-left" type="source" position={Position.Left} className="unidade-handle unidade-handle-lateral" />
       <Handle id="right" type="target" position={Position.Right} className="unidade-handle unidade-handle-lateral" />
 
       <div className="unidade-header">
@@ -215,9 +217,10 @@ export function UnidadeNodeComponent({ id, data, selected }: NodeProps<UnidadeNo
         )}
       </div>
 
-      {(data.a_criar || ehPdeNaoDesignado || statusDiff || ehSolta) && (
+      {(data.a_criar || data.postoVirtual || ehPdeNaoDesignado || statusDiff || ehSolta) && (
         <div className="unidade-badges">
           {data.a_criar && <span className="selo selo-criar">a criar</span>}
+          {data.postoVirtual && <span className="selo selo-virtual">posto virtual</span>}
           {ehPdeNaoDesignado && <span className="selo selo-nao-designado">PdE não designado</span>}
           {statusDiff === 'incluida' && <span className="selo selo-diff-incluida">+ incluída</span>}
           {statusDiff === 'removida' && <span className="selo selo-diff-removida">− removida</span>}

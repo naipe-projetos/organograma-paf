@@ -834,8 +834,19 @@ body,
   color: var(--cor-texto);
 }
 
-.unidade-node.tipo-caixa {
+.unidade-node.tipo-caixa,
+.unidade-node.posto-virtual {
   border-style: dashed;
+}
+
+.unidade-node.posto-virtual {
+  background: #f5faf9;
+}
+
+.selo-virtual {
+  background: #e6f0ee;
+  color: #0b4f4a;
+  font-style: italic;
 }
 
 .unidade-node.tipo-caixa .unidade-header {

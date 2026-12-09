@@ -1,106 +1,106 @@
 {
   "regionais": [
     {
-      "id": "CRPAF-CO", "nome": "Centro-Oeste", "total_funcoes": 8, "total_valor": 22735.62,
-      "funcoes": [{"cargo": "Coordenador Regional", "fce": 11}, {"cargo": "Assistente regional", "fce": 4}],
+      "id": "CRPAF-CO", "nome": "Centro-Oeste", "total_funcoes": 9, "total_valor": 21773.95,
+      "funcoes": [{"cargo": "Coordenador Regional", "fce": 10}, {"cargo": "Assistente regional", "fce": 4}, {"cargo": "Assistente regional", "fce": 3}],
       "cvpaf": [
-        { "id": "CVPAF-DF", "uf": "DF", "pde_designados": 1, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
+        { "id": "CVPAF-DF", "uf": "DF", "pde_designados": 1, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
         ] },
-        { "id": "CVPAF-MS", "uf": "MS", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}], "pvpaf": [
-            {"id": "PVPAF-Corumbá", "pde_designado": false, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 5}]},
-            {"id": "PVPAF-Porto Murtinho", "pde_designado": false, "a_criar": true, "funcoes": [{"cargo": "Chefe de posto", "fce": 5}]}
+        { "id": "CVPAF-MS", "uf": "MS", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}], "pvpaf": [
+            {"id": "PVPAF-Corumbá", "pde_designado": false, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto (fronteira)", "fce": 4}]},
+            {"id": "PVPAF-Porto Murtinho", "pde_designado": false, "a_criar": true, "funcoes": [{"cargo": "Chefe de posto (fronteira)", "fce": 4}]}
         ] },
-        { "id": "CVPAF-MT", "uf": "MT", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}], "pvpaf": [
+        { "id": "CVPAF-MT", "uf": "MT", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}], "pvpaf": [
         ] }
       ]
     },
     {
-      "id": "CRPAF-N", "nome": "Norte", "total_funcoes": 14, "total_valor": 39533.19,
-      "funcoes": [{"cargo": "Coordenador Regional", "fce": 11}, {"cargo": "Assistente regional", "fce": 4}],
+      "id": "CRPAF-N", "nome": "Norte", "total_funcoes": 15, "total_valor": 37153.14,
+      "funcoes": [{"cargo": "Coordenador Regional", "fce": 10}, {"cargo": "Assistente regional", "fce": 4}, {"cargo": "Assistente regional", "fce": 3}],
       "cvpaf": [
-        { "id": "CVPAF-AC", "uf": "AC", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}], "pvpaf": [
-            {"id": "PVPAF-Epitaciolândia", "pde_designado": false, "a_criar": true, "funcoes": [{"cargo": "Chefe de posto", "fce": 5}]}
+        { "id": "CVPAF-AC", "uf": "AC", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}], "pvpaf": [
+            {"id": "PVPAF-Epitaciolândia", "pde_designado": false, "a_criar": true, "funcoes": [{"cargo": "Chefe de posto (fronteira)", "fce": 4}]}
         ] },
-        { "id": "CVPAF-AP", "uf": "AP", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}], "pvpaf": [
+        { "id": "CVPAF-AM", "uf": "AM", "pde_designados": 2, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
+            {"id": "PVPAF-Tabatinga", "pde_designado": false, "a_criar": true, "funcoes": [{"cargo": "Chefe de posto (fronteira)", "fce": 4}]}
         ] },
-        { "id": "CVPAF-AM", "uf": "AM", "pde_designados": 2, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
-            {"id": "PVPAF-Tabatinga", "pde_designado": false, "a_criar": true, "funcoes": [{"cargo": "Chefe de posto", "fce": 5}]}
+        { "id": "CVPAF-AP", "uf": "AP", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}], "pvpaf": [
         ] },
-        { "id": "CVPAF-PA", "uf": "PA", "pde_designados": 2, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
-            {"id": "PVPAF-Vila do Conde", "pde_designado": true, "a_criar": true, "funcoes": [{"cargo": "Chefe de posto", "fce": 7}]}
+        { "id": "CVPAF-PA", "uf": "PA", "pde_designados": 2, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
+            {"id": "PVPAF-Vila do Conde", "pde_designado": true, "a_criar": true, "funcoes": [{"cargo": "Chefe de posto", "fce": 6}]}
         ] },
-        { "id": "CVPAF-RO", "uf": "RO", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}], "pvpaf": [
+        { "id": "CVPAF-RO", "uf": "RO", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}], "pvpaf": [
         ] },
-        { "id": "CVPAF-RR", "uf": "RR", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}], "pvpaf": [
-            {"id": "PVPAF-Pacaraima", "pde_designado": false, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 5}]}
+        { "id": "CVPAF-RR", "uf": "RR", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}], "pvpaf": [
+            {"id": "PVPAF-Pacaraima", "pde_designado": false, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto (fronteira)", "fce": 4}]}
         ] }
       ]
     },
     {
-      "id": "CRPAF-NE", "nome": "Nordeste", "total_funcoes": 20, "total_valor": 54985.63,
-      "funcoes": [{"cargo": "Coordenador Regional", "fce": 11}, {"cargo": "Assistente regional", "fce": 4}, {"cargo": "Assistente regional", "fce": 4}],
+      "id": "CRPAF-NE", "nome": "Nordeste", "total_funcoes": 20, "total_valor": 51628.57,
+      "funcoes": [{"cargo": "Coordenador Regional", "fce": 10}, {"cargo": "Assistente regional", "fce": 4}, {"cargo": "Assistente regional", "fce": 4}],
       "cvpaf": [
-        { "id": "CVPAF-BA", "uf": "BA", "pde_designados": 2, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
-            {"id": "PVPAF-Salvador", "pde_designado": true, "a_criar": true, "obs": "porto e aeroporto", "funcoes": [{"cargo": "Chefe de posto", "fce": 7}]}
+        { "id": "CVPAF-AL", "uf": "AL", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}], "pvpaf": [
         ] },
-        { "id": "CVPAF-MA", "uf": "MA", "pde_designados": 1, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
+        { "id": "CVPAF-BA", "uf": "BA", "pde_designados": 2, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
+            {"id": "PVPAF-Salvador", "pde_designado": true, "a_criar": true, "obs": "porto e aeroporto", "funcoes": [{"cargo": "Chefe de posto", "fce": 6}]}
         ] },
-        { "id": "CVPAF-CE", "uf": "CE", "pde_designados": 3, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
-            {"id": "PVPAF-Fortaleza", "pde_designado": true, "a_criar": true, "obs": "2 portos e aeroporto", "funcoes": [{"cargo": "Chefe de posto", "fce": 7}]}
+        { "id": "CVPAF-CE", "uf": "CE", "pde_designados": 3, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
+            {"id": "PVPAF-Fortaleza", "pde_designado": true, "a_criar": true, "obs": "2 portos e aeroporto", "funcoes": [{"cargo": "Chefe de posto", "fce": 6}]}
         ] },
-        { "id": "CVPAF-PE", "uf": "PE", "pde_designados": 3, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
-            {"id": "PVPAF-Recife", "pde_designado": true, "a_criar": true, "obs": "2 portos e aeroporto", "funcoes": [{"cargo": "Chefe de posto", "fce": 7}]}
+        { "id": "CVPAF-MA", "uf": "MA", "pde_designados": 1, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
         ] },
-        { "id": "CVPAF-RN", "uf": "RN", "pde_designados": 2, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
+        { "id": "CVPAF-PB", "uf": "PB", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}], "pvpaf": [
         ] },
-        { "id": "CVPAF-PB", "uf": "PB", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}], "pvpaf": [
+        { "id": "CVPAF-PE", "uf": "PE", "pde_designados": 3, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
+            {"id": "PVPAF-Recife", "pde_designado": true, "a_criar": true, "obs": "2 portos e aeroporto", "funcoes": [{"cargo": "Chefe de posto", "fce": 6}]}
         ] },
-        { "id": "CVPAF-AL", "uf": "AL", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}], "pvpaf": [
+        { "id": "CVPAF-PI", "uf": "PI", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}], "pvpaf": [
         ] },
-        { "id": "CVPAF-PI", "uf": "PI", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}], "pvpaf": [
+        { "id": "CVPAF-RN", "uf": "RN", "pde_designados": 2, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
         ] },
-        { "id": "CVPAF-SE", "uf": "SE", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}], "pvpaf": [
+        { "id": "CVPAF-SE", "uf": "SE", "pde_designados": 0, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}], "pvpaf": [
         ] }
       ]
     },
     {
-      "id": "CRPAF-S", "nome": "Sul", "total_funcoes": 18, "total_valor": 47788.94,
-      "funcoes": [{"cargo": "Coordenador Regional", "fce": 11}, {"cargo": "Assistente regional", "fce": 4}],
+      "id": "CRPAF-S", "nome": "Sul", "total_funcoes": 19, "total_valor": 44253.15,
+      "funcoes": [{"cargo": "Coordenador Regional", "fce": 10}, {"cargo": "Assistente regional", "fce": 4}, {"cargo": "Assistente regional", "fce": 3}],
       "cvpaf": [
-        { "id": "CVPAF-PR", "uf": "PR", "pde_designados": 3, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
-            {"id": "PVPAF-São José dos Pinhais", "pde_designado": true, "a_criar": true, "funcoes": [{"cargo": "Chefe de posto", "fce": 7}]},
-            {"id": "PVPAF-Foz do Iguaçu", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 7}, {"cargo": "Assistente de posto", "fce": 3}]},
-            {"id": "PVPAF-Paranaguá", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 7}]}
+        { "id": "CVPAF-PR", "uf": "PR", "pde_designados": 3, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
+            {"id": "PVPAF-São José dos Pinhais", "pde_designado": true, "a_criar": true, "funcoes": [{"cargo": "Chefe de posto", "fce": 6}]},
+            {"id": "PVPAF-Foz do Iguaçu", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 6}, {"cargo": "Assistente de posto", "fce": 3}]},
+            {"id": "PVPAF-Paranaguá", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 6}]}
         ] },
-        { "id": "CVPAF-RS", "uf": "RS", "pde_designados": 2, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
-            {"id": "PVPAF-Porto Alegre", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 7}]},
-            {"id": "PVPAF-Rio Grande", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 7}]},
-            {"id": "PVPAF-Uruguaiana", "pde_designado": false, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 5}]}
+        { "id": "CVPAF-RS", "uf": "RS", "pde_designados": 2, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
+            {"id": "PVPAF-Porto Alegre", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 6}]},
+            {"id": "PVPAF-Rio Grande", "pde_designado": true, "a_criar": false, "obs": "hoje CCT IV", "funcoes": [{"cargo": "Chefe de posto", "fce": 7}]},
+            {"id": "PVPAF-Uruguaiana", "pde_designado": false, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto (fronteira)", "fce": 4}]}
         ] },
-        { "id": "CVPAF-SC", "uf": "SC", "pde_designados": 3, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
-            {"id": "PVPAF-Florianópolis", "pde_designado": true, "a_criar": true, "funcoes": [{"cargo": "Chefe de posto", "fce": 7}]},
-            {"id": "PVPAF-São Francisco do Sul", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 7}]},
-            {"id": "PVPAF-Vale do Itajaí", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 7}]}
+        { "id": "CVPAF-SC", "uf": "SC", "pde_designados": 3, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
+            {"id": "PVPAF-Florianópolis", "pde_designado": true, "a_criar": true, "funcoes": [{"cargo": "Chefe de posto", "fce": 6}]},
+            {"id": "PVPAF-São Francisco do Sul", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 6}]},
+            {"id": "PVPAF-Vale do Itajaí", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 6}]}
         ] }
       ]
     },
     {
-      "id": "CRPAF-SE", "nome": "Sudeste", "total_funcoes": 22, "total_valor": 51396.92,
-      "funcoes": [{"cargo": "Coordenador Regional", "fce": 11}, {"cargo": "Assistente regional", "fce": 4}, {"cargo": "Assistente regional", "fce": 4}],
+      "id": "CRPAF-SE", "nome": "Sudeste", "total_funcoes": 22, "total_valor": 49643.44,
+      "funcoes": [{"cargo": "Coordenador Regional", "fce": 10}, {"cargo": "Assistente regional", "fce": 4}, {"cargo": "Assistente regional", "fce": 4}],
       "cvpaf": [
-        { "id": "CVPAF-SP", "uf": "SP", "pde_designados": 3, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
-            {"id": "PVPAF-Guarulhos", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 7}, {"cargo": "Assistente de posto", "fce": 3}]},
-            {"id": "PVPAF-Campinas", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 7}, {"cargo": "Assistente de posto", "fce": 3}]},
-            {"id": "PVPAF-Santos", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 7}, {"cargo": "Assistente de posto", "fce": 3}]}
+        { "id": "CVPAF-ES", "uf": "ES", "pde_designados": 1, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
         ] },
-        { "id": "CVPAF-RJ", "uf": "RJ", "pde_designados": 2, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
-            {"id": "PVPAF-Galeão", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 7}, {"cargo": "Assistente de posto", "fce": 3}]},
-            {"id": "PVPAF-Porto do Rio", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 7}, {"cargo": "Assistente de posto", "fce": 3}]},
-            {"id": "PVPAF-Campos dos Goytacazes", "pde_designado": false, "a_criar": false, "obs": "exceção FCE 07", "funcoes": [{"cargo": "Chefe de posto", "fce": 7}]}
+        { "id": "CVPAF-MG", "uf": "MG", "pde_designados": 1, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
         ] },
-        { "id": "CVPAF-ES", "uf": "ES", "pde_designados": 1, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
+        { "id": "CVPAF-RJ", "uf": "RJ", "pde_designados": 2, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
+            {"id": "PVPAF-Galeão", "pde_designado": true, "a_criar": false, "obs": "hoje CCT IV", "funcoes": [{"cargo": "Chefe de posto", "fce": 7}, {"cargo": "Assistente de posto", "fce": 3}]},
+            {"id": "PVPAF-Porto do Rio", "pde_designado": true, "a_criar": false, "obs": "hoje CCT IV", "funcoes": [{"cargo": "Chefe de posto", "fce": 7}, {"cargo": "Assistente de posto", "fce": 3}]},
+            {"id": "PVPAF-Campos dos Goytacazes", "pde_designado": false, "a_criar": false, "obs": "hoje CCT IV · Porto do Açu", "funcoes": [{"cargo": "Chefe de posto", "fce": 7}]}
         ] },
-        { "id": "CVPAF-MG", "uf": "MG", "pde_designados": 1, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 9}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
+        { "id": "CVPAF-SP", "uf": "SP", "pde_designados": 3, "funcoes": [{"cargo": "Coordenador Estadual", "fce": 8}, {"cargo": "Assistente estadual", "fce": 3}], "pvpaf": [
+            {"id": "PVPAF-Guarulhos", "pde_designado": true, "a_criar": false, "obs": "hoje CCT IV", "funcoes": [{"cargo": "Chefe de posto", "fce": 7}, {"cargo": "Assistente de posto", "fce": 3}]},
+            {"id": "PVPAF-Campinas", "pde_designado": true, "a_criar": false, "funcoes": [{"cargo": "Chefe de posto", "fce": 6}, {"cargo": "Assistente de posto", "fce": 3}]},
+            {"id": "PVPAF-Santos", "pde_designado": true, "a_criar": false, "obs": "hoje CCT IV", "funcoes": [{"cargo": "Chefe de posto", "fce": 7}, {"cargo": "Assistente de posto", "fce": 3}]}
         ] }
       ]
     }

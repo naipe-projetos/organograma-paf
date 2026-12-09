@@ -1,6 +1,6 @@
 import type { Edge, Node } from '@xyflow/react';
 
-export type NivelFce = 3 | 4 | 5 | 7 | 8 | 9 | 11 | 13 | 15;
+export type NivelFce = 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 13 | 15;
 
 export type TipoUnidade = 'CRPAF' | 'CVPAF' | 'PVPAF' | 'CAIXA' | 'SEDE';
 
@@ -30,6 +30,7 @@ export interface UnidadeNodeData extends Record<string, unknown> {
   pde_designado?: boolean;
   a_criar?: boolean;
   ehGerencia?: boolean;
+  postoVirtual?: boolean;
   funcoes: FuncaoItem[];
   /** Usado apenas para exibir unidades removidas no modo comparação */
   removidaNaComparacao?: boolean;

@@ -26,8 +26,8 @@ import {
 
 const propostaBase = propostaBaseRaw as PropostaBaseJson;
 
-describe('Cálculos do Organograma PAF (Proposta da Base atualizada)', () => {
-  it('Critério 1: todas as 5 regionais, UDs e total nacional batem centavo por centavo na carga inicial', () => {
+describe('Cálculos do Organograma PAF (Proposta da Base — dez/2026)', () => {
+  it('Critério 1: todas as 5 regionais, UDs (85 fn.) e total nacional (121 fn. / R$ 312.456,76) batem centavo por centavo', () => {
     const erros = validarPropostaBase(propostaBase);
     expect(erros).toEqual([]);
 
@@ -35,11 +35,11 @@ describe('Cálculos do Organograma PAF (Proposta da Base atualizada)', () => {
     const impacto = calcularImpactoNacional(estados);
 
     const esperadoPorRegional: Record<RegionalId, { funcoes: number; centavos: number }> = {
-      'CRPAF-CO': { funcoes: 8, centavos: 2273562 },
-      'CRPAF-N': { funcoes: 14, centavos: 3953319 },
-      'CRPAF-NE': { funcoes: 20, centavos: 5498563 },
-      'CRPAF-S': { funcoes: 18, centavos: 4778894 },
-      'CRPAF-SE': { funcoes: 22, centavos: 5139692 },
+      'CRPAF-CO': { funcoes: 9, centavos: 2177395 },
+      'CRPAF-N': { funcoes: 15, centavos: 3715314 },
+      'CRPAF-NE': { funcoes: 20, centavos: 5162857 },
+      'CRPAF-S': { funcoes: 19, centavos: 4425315 },
+      'CRPAF-SE': { funcoes: 22, centavos: 4964344 },
     };
 
     for (const [id, esperado] of Object.entries(esperadoPorRegional) as Array<
@@ -53,10 +53,11 @@ describe('Cálculos do Organograma PAF (Proposta da Base atualizada)', () => {
     expect(impacto.udsCentavos).toBe(REFERENCIA_UDS_BASE.centavos);
     expect(impacto.nacionalFuncoes).toBe(REFERENCIA_TOTAL_BASE.funcoes);
     expect(impacto.nacionalCentavos).toBe(REFERENCIA_TOTAL_BASE.centavos);
-    expect(formatarBRL(impacto.nacionalCentavos)).toBe('R$\u00a0312.433,13');
+    expect(formatarBRL(impacto.nacionalCentavos)).toBe('R$\u00a0312.456,76');
+    expect(impacto.deltaGgpafCentavos).toBe(95932); // +R$ 959,32 vs. GGPAF
   });
 
-  it('Critério 2: incluir Assistente FCE 03 em CVPAF-MS e CVPAF-MT leva CRPAF-CO a R$ 25.324,48 e total nacional a R$ 315.021,99', () => {
+  it('Critério 2: incluir Assistente FCE 03 em CVPAF-MS e CVPAF-MT aumenta CO em R$ 2.588,86', () => {
     const estados = construirTodosEstadosBase(propostaBase);
     const co = estados['CRPAF-CO'];
 
@@ -77,20 +78,19 @@ describe('Cálculos do Organograma PAF (Proposta da Base atualizada)', () => {
     });
 
     const resumoCO = calcularResumoRegional(nodesEditados);
-    expect(resumoCO.totalFuncoes).toBe(10);
-    expect(resumoCO.totalCentavos).toBe(2532448);
-    expect(formatarBRL(resumoCO.totalCentavos)).toBe('R$\u00a025.324,48');
+    expect(resumoCO.totalFuncoes).toBe(11);
+    expect(resumoCO.totalCentavos).toBe(2177395 + 2 * valorFceCentavos(3));
+    expect(formatarBRL(resumoCO.totalCentavos)).toBe('R$\u00a024.362,81');
 
     const impacto = calcularImpactoNacional({
       ...estados,
       'CRPAF-CO': { ...co, nodes: nodesEditados },
     });
-    expect(impacto.nacionalFuncoes).toBe(112);
-    expect(impacto.nacionalCentavos).toBe(31502199);
-    expect(formatarBRL(impacto.nacionalCentavos)).toBe('R$\u00a0315.021,99');
+    expect(impacto.nacionalFuncoes).toBe(123);
+    expect(impacto.nacionalCentavos).toBe(31245676 + 2 * valorFceCentavos(3));
   });
 
-  it('Critério 3: trocar chefe do PVPAF-Tabatinga de FCE 05 para FCE 07 aumenta CRPAF-N em exatamente R$ 809,55', () => {
+  it('Critério 3: trocar chefe do PVPAF-Tabatinga de FCE 04 para FCE 06 aumenta CRPAF-N em exatamente R$ 909,27', () => {
     const estados = construirTodosEstadosBase(propostaBase);
     const norte = estados['CRPAF-N'];
     const baseCentavos = calcularResumoRegional(norte.nodes).totalCentavos;
@@ -101,7 +101,7 @@ describe('Cálculos do Organograma PAF (Proposta da Base atualizada)', () => {
           ...node,
           data: {
             ...node.data,
-            funcoes: node.data.funcoes.map((fn) => ({ ...fn, fce: 7 as const })),
+            funcoes: node.data.funcoes.map((fn) => ({ ...fn, fce: 6 as const })),
           },
         };
       }
@@ -109,26 +109,27 @@ describe('Cálculos do Organograma PAF (Proposta da Base atualizada)', () => {
     });
 
     const novoResumo = calcularResumoRegional(nodesEditados);
-    expect(novoResumo.totalCentavos - baseCentavos).toBe(80955);
-    expect(novoResumo.totalCentavos).toBe(3953319 + 80955);
+    const deltaEsperado = valorFceCentavos(6) - valorFceCentavos(4); // 90927 centavos = R$ 909,27
+    expect(deltaEsperado).toBe(90927);
+    expect(novoResumo.totalCentavos - baseCentavos).toBe(90927);
+    expect(novoResumo.totalCentavos).toBe(3715314 + 90927);
 
     const diff = compararComPropostaBase(nodesEditados, norte.nodes);
     expect(diff.statusPorNodeId['PVPAF-Tabatinga']).toBe('alterada');
     expect(diff.alteracoes).toHaveLength(1);
-    expect(diff.alteracoes[0].deltaCentavos).toBe(80955);
+    expect(diff.alteracoes[0].deltaCentavos).toBe(90927);
   });
 
   it('Critério 4 e alertas: apagar caixa reduz o valor na hora e detecta caixas soltas e funções sem FCE', () => {
     const estados = construirTodosEstadosBase(propostaBase);
     const co = estados['CRPAF-CO'];
 
-    // Remove PVPAF-Corumbá (FCE 05 = 209909 centavos)
+    // Remove PVPAF-Corumbá (FCE 04 = 155373 centavos)
     const nodesSemCorumba = co.nodes.filter((n) => n.id !== 'PVPAF-Corumbá');
     const resumo = calcularResumoRegional(nodesSemCorumba);
-    expect(resumo.totalFuncoes).toBe(7);
-    expect(resumo.totalCentavos).toBe(2273562 - valorFceCentavos(5));
+    expect(resumo.totalFuncoes).toBe(8);
+    expect(resumo.totalCentavos).toBe(2177395 - valorFceCentavos(4));
 
-    // Adiciona caixa solta com função sem FCE
     const nodesComAlertas = [
       ...nodesSemCorumba,
       {
@@ -149,7 +150,7 @@ describe('Cálculos do Organograma PAF (Proposta da Base atualizada)', () => {
     expect(alertas.funcoesSemFce[0].funcaoId).toBe('fn-sem-fce');
   });
 
-  it('Sede: proposta GGPAF (41 fn. / R$ 137.345,71) e Proposta da Base (28 fn. / R$ 95.992,83 com Chefes FCE 07 e COVIG sob GFPAF) batem centavo por centavo', () => {
+  it('Sede: proposta GGPAF (41 fn. / R$ 137.345,71) e Sede enxuta da Base (36 fn. / R$ 108.004,51) batem centavo por centavo', () => {
     expect(validarPropostaSede(SEDE_PROPOSTA_GGPAF)).toEqual([]);
     expect(validarPropostaSede(SEDE_PROPOSTA_BASE)).toEqual([]);
 
@@ -162,12 +163,15 @@ describe('Cálculos do Organograma PAF (Proposta da Base atualizada)', () => {
     expect(resumoBaseSede.totalFuncoes).toBe(REFERENCIA_SEDE_BASE.funcoes);
     expect(resumoBaseSede.totalCentavos).toBe(REFERENCIA_SEDE_BASE.centavos);
 
-    // Verifica que COVIG está subordinada a GFPAF e PVCIV a COVIG
+    // Verifica hierarquia nova: COVIG ligada à GGPAF com PVCIV à esquerda, e COPAF ligada à GCPAF
     expect(
-      estadoBaseSede.edges.some((e) => e.source === 'SEDE-GFPAF' && e.target === 'SEDE-COVIG'),
+      estadoBaseSede.edges.some((e) => e.source === 'SEDE-GGPAF' && e.target === 'SEDE-COVIG'),
     ).toBe(true);
     expect(
       estadoBaseSede.edges.some((e) => e.source === 'SEDE-COVIG' && e.target === 'SEDE-PVCIV'),
+    ).toBe(true);
+    expect(
+      estadoBaseSede.edges.some((e) => e.source === 'SEDE-GCPAF' && e.target === 'SEDE-COPAF'),
     ).toBe(true);
   });
 
@@ -192,9 +196,9 @@ describe('Cálculos do Organograma PAF (Proposta da Base atualizada)', () => {
     };
 
     const impacto = calcularImpactoNacional({ ...estados, SEDE: sedeEditada });
-    expect(impacto.sedeFuncoes).toBe(29);
+    expect(impacto.sedeFuncoes).toBe(37);
     expect(impacto.sedeCentavos).toBe(REFERENCIA_SEDE_BASE.centavos + valorFceCentavos(8));
-    expect(impacto.nacionalFuncoes).toBe(111);
+    expect(impacto.nacionalFuncoes).toBe(122);
     expect(impacto.nacionalCentavos).toBe(REFERENCIA_TOTAL_BASE.centavos + valorFceCentavos(8));
   });
 });

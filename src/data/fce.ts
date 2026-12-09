@@ -9,18 +9,20 @@ export const FCE_CENTAVOS: Record<NivelFce, number> = {
   15: 1219647,
   13: 865181,
   11: 519387,
+  10: 445587,
   9: 349847,
   8: 335601,
   7: 290864,
+  6: 246300,
   5: 209909,
   4: 155373,
   3: 129443,
 };
 
-export const NIVEIS_FCE_ORDENADOS: NivelFce[] = [3, 4, 5, 7, 8, 9, 11];
-export const NIVEIS_FCE_SEDE_ORDENADOS: NivelFce[] = [3, 4, 5, 7, 8, 9, 11, 13, 15];
+export const NIVEIS_FCE_ORDENADOS: NivelFce[] = [3, 4, 5, 6, 7, 8, 9, 10, 11];
+export const NIVEIS_FCE_SEDE_ORDENADOS: NivelFce[] = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15];
 
-export const NIVEIS_FCE_DECRESCENTE: NivelFce[] = [15, 13, 11, 9, 8, 7, 5, 4, 3];
+export const NIVEIS_FCE_DECRESCENTE: NivelFce[] = [15, 13, 11, 10, 9, 8, 7, 6, 5, 4, 3];
 
 export function valorFceCentavos(fce: NivelFce | null | undefined): number {
   if (fce == null) return 0;
@@ -60,18 +62,18 @@ export function formatarPercentual(deltaCentavos: number, baseCentavos: number):
 
 /** Referências nacionais fixas em centavos inteiros (Lei 11.526/2007, jan/2026) */
 export const REFERENCIA_SEDE_BASE = {
-  funcoes: 28,
-  centavos: 9599283, // R$ 95.992,83
+  funcoes: 36,
+  centavos: 10800451, // R$ 108.004,51
 };
 
 export const REFERENCIA_UDS_BASE = {
-  funcoes: 82,
-  centavos: 21644030, // R$ 216.440,30
+  funcoes: 85,
+  centavos: 20445225, // R$ 204.452,25
 };
 
 export const REFERENCIA_TOTAL_BASE = {
-  funcoes: 110,
-  centavos: 31243313, // R$ 312.433,13
+  funcoes: 121,
+  centavos: 31245676, // R$ 312.456,76
 };
 
 export const REFERENCIA_GGPAF = {
@@ -84,12 +86,12 @@ export const REFERENCIA_GGPAF = {
 };
 
 export const REFERENCIA_ATUAL = {
-  sedeFuncoes: 25,
-  sedeCentavos: 8611186, // R$ 86.111,86
-  udsFuncoes: 59,
-  udsCentavos: 14120909, // R$ 141.209,09
-  totalFuncoes: 84,
-  totalCentavos: 22732095, // R$ 227.320,95
+  sedeFuncoes: 32,
+  sedeCentavos: 11450035, // R$ 114.500,35
+  udsFuncoes: 58,
+  udsCentavos: 16321283, // R$ 163.212,83
+  totalFuncoes: 90,
+  totalCentavos: 27771318, // R$ 277.713,18
 };
 
 /** Quantitativo de servidores no PAF (fonte: apresentação PAF em rede, slide 4) */
