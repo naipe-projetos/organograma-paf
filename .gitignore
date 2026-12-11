@@ -4,3 +4,10 @@ dist/
 *.local
 prompt_antigravity_organograma.md
 Projeto Organograma Base Paf
+
+# Proposta da Base: material interno da Anvisa – não publicar
+proposta_da_base_v4/
+proposta_da_base*.zip
+.venv/
+**/.venv/
+__pycache__/
